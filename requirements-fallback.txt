@@ -1,0 +1,2 @@
+# Optional offline fallback OCR (only available for Python 3.12 and older).
+rapidocr_onnxruntime>=1.3; python_version < "3.13"

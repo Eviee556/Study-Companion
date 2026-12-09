@@ -1,0 +1,3 @@
+# Core (required)
+PySide6>=6.6
+numpy>=1.26
