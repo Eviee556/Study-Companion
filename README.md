@@ -1,86 +1,95 @@
 <p align="center">
-  <img src="assets/icon.png" width="96" alt="Study Companion icon">
+  <img src="assets/icon.png" width="80" alt="">
 </p>
 
 <h1 align="center">Study Companion</h1>
 
 <p align="center">
-  Snip any text on your screen and hear it read aloud, word by word, with binaural beats and a calm ambience underneath.
+  Drag a box around text on your screen. It reads it back to you, one highlighted word at a time,<br>
+  while a quiet soundscape plays underneath.
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2b2f45">
-  <img alt="Python" src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.14-2b2f45">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-e8c65a">
+  <a href="https://github.com/Eviee556/Study-Companion/releases/latest">Download for Windows</a> ·
+  <a href="#run-from-source">Run from source</a> ·
+  <a href="#using-your-own-voice-server">Use your own voice</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reading.png" width="860" alt="Reading workspace">
+  <img src="docs/screenshots/reading.png" width="880" alt="The reading view: a passage with the current word highlighted, and the focus controls on the right">
 </p>
 
----
+I made this because a lot of what I had to read was stuck inside images: lecture slides, scanned
+chapters, PDFs that wouldn't let me select anything. Copying text out of those is slow, and reading
+a screen for hours wears you down. So the app does the whole chain in one step. You snip, it
+recognises the text, tidies it up and starts reading.
 
-## Why
+Everything runs on your machine. Text recognition uses the OCR that already ships with Windows, and
+the default voices are your installed Windows voices. Nothing is uploaded unless you point the app at
+a voice server of your own.
 
-Reading from a screen is tiring, and books, PDFs and slides often lock their text inside images. Study Companion turns any part of the screen into spoken text in one step. There is no copying and no pasting. It also plays a focus soundscape underneath while you study.
+## How it works
 
-## Features
+Press `Ctrl` `Alt` `S` in any app and drag over some text. Or use Win+Shift+S like you normally
+would: the app notices the image on the clipboard and reads it. A moment later the words appear in the
+reader and the voice starts.
 
-### Capture
-- **Snip & read.** Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> anywhere, drag over the text, and it starts reading.
-- **Works with Win + Shift + S.** Any image copied to the clipboard (Snipping Tool, ShareX, Win+Shift+S) is detected, converted to text and read automatically.
-- **Offline text recognition.** Uses the built-in Windows OCR engine, with an optional bundled fallback. Nothing is uploaded.
-- **Tidy text.** Rejoins lines broken by the page layout and words hyphenated across lines, and keeps headings and lists intact.
-- Drag and drop image or `.txt` files, or open an image with <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+- Click any word to jump to it. `←` and `→` skip by sentence.
+- Words you have already heard fade out, so your eyes stay on the part you're at.
+- Speed goes from 0.5× to 2.5×. Font, size, line spacing and line length are all adjustable.
+- The tidy-up step rejoins lines that were broken by the page layout and words hyphenated across a
+  line, and leaves headings and lists alone.
+- You can also drop in an image or a `.txt` file, or open one with `Ctrl` `O`.
 
-### Reading
-- The spoken word is highlighted and words already read fade out.
-- **Click any word** to jump there. <kbd>←</kbd> / <kbd>→</kbd> skip by sentence.
-- Speed from 0.5× to 2.5×.
-- Voices: your Windows voices (free, offline), or **your own TTS server**: Chatterbox or any OpenAI-compatible `/v1/audio/speech` endpoint.
-- Adjustable reading font, size, line spacing and line length.
+### The soundscape
 
-### Focus soundscape
-- **Focus modes** set the beat and the ambience in one click:
+Six focus modes set a binaural beat and a background texture together. Click one to start, click it
+again to stop.
 
-  | Mode | Beat | Ambience |
-  |---|---|---|
-  | Deep Focus | Beta 16 Hz | Brown noise |
-  | Calm Study | Alpha 10 Hz | Rain |
-  | Review | Alpha 8.5 Hz | Soft pad |
-  | Creative Flow | Theta 6 Hz | Stream |
-  | Unwind | Theta 5 Hz | Ocean |
-  | Sleep Prep | Delta 2.5 Hz | Pink noise |
+| Mode | Beat | Background |
+|---|---|---|
+| Deep Focus | Beta, 16 Hz | Brown noise |
+| Calm Study | Alpha, 10 Hz | Rain |
+| Review | Alpha, 8.5 Hz | Soft pad |
+| Creative Flow | Theta, 6 Hz | Stream |
+| Unwind | Theta, 5 Hz | Ocean |
+| Sleep Prep | Delta, 2.5 Hz | Pink noise |
 
-- **Binaural beats:** Delta, Theta, Alpha, Beta and Gamma bands, a fine 1–45 Hz slider, and adjustable carrier tone and volume.
-- **Ambience:** Soft Pad, Rain, Ocean, Brown noise, Pink noise and Stream, all generated live with no audio files.
-- The soundscape dips automatically while the voice is speaking.
+If you'd rather build your own, the beat can be any frequency from 1 to 45 Hz with its own carrier
+tone and volume, and the background can be mixed separately. Nothing is a recording: both are
+synthesised live, and they duck automatically while the voice is speaking.
 
-### Study tools
-- **Focus timer** (Pomodoro style, adjustable). It can start the soundscape with each focus session and pause the voice on breaks.
-- **Library:** every snip is saved with a thumbnail and your reading position. You can search, pin and delete entries.
-- **Mini player:** a small always-on-top strip that shows the current words.
-- Runs in the **system tray**, so hotkeys and clipboard snips keep working in the background.
-- Themes: Graphite, Slate, Moss, Plum and Paper, plus custom colours.
+### Around the edges
 
+- A focus timer in the Pomodoro style. It can start the soundscape with each session and pause the
+  voice on breaks.
+- A library of everything you've snipped, with thumbnails, your reading position, search and pinning.
+- A small always-on-top mini player that shows the words as they're spoken.
+- It lives in the system tray, so the hotkeys keep working when the window is closed.
+- Five themes (Graphite, Slate, Moss, Plum and Paper) and custom colours.
+
+<p align="center">
+  <img src="docs/screenshots/theme-paper.png" width="430" alt="The Paper theme">
+  <img src="docs/screenshots/settings.png" width="430" alt="The settings page">
+</p>
 
 ## Download
 
-Grab the latest `StudyCompanion-windows.zip` from the **Releases** page, unzip it, and run `Study Companion.exe`. Python is not required.
+Get `StudyCompanion-windows.zip` from the [latest release](https://github.com/Eviee556/Study-Companion/releases/latest),
+unzip it anywhere and run `Study Companion.exe`. You don't need Python.
 
 ## Run from source
 
-Requires Windows 10/11 and Python 3.11 or newer (**3.12 recommended**).
+You need Windows 10 or 11 and Python 3.11 or newer. 3.12 is the safe choice, because the optional
+fallback OCR doesn't install on later versions.
 
 ```bat
-git clone https://github.com/<your-username>/study-companion.git
-cd study-companion
+git clone https://github.com/Eviee556/Study-Companion.git
+cd Study-Companion
 run.bat
 ```
 
-The first launch creates a local `.venv` and installs the dependencies.
-
-Manual setup:
+The first launch creates a local `.venv` and installs the dependencies. To do it by hand:
 
 ```bat
 py -3.12 -m venv .venv
@@ -89,79 +98,84 @@ pip install -r requirements.txt -r requirements-ocr.txt -r requirements-fallback
 python run.py
 ```
 
-## Build the .exe
+To build the exe yourself, run `build.bat`. It writes `dist\Study Companion\Study Companion.exe`; copy
+the whole folder. The GitHub workflow does the same on every push to `main`, and pushing a tag like
+`v2.1.0` publishes a release.
 
-```bat
-build.bat
-```
+## Shortcuts
 
-The app is written to `dist\Study Companion\Study Companion.exe`. Copy the whole folder wherever you like.
+Anywhere in Windows:
 
-GitHub Actions also builds it automatically. Every push to `main` produces a downloadable artifact, and pushing a tag such as `v2.1.0` publishes a release.
-
-## Keyboard shortcuts
-
-| Global (any app) | |
+| Keys | Action |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | Snip & read |
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> | Play / pause |
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> | Read the clipboard |
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> | Mini player |
+| `Ctrl` `Alt` `S` | Snip and read |
+| `Ctrl` `Alt` `P` | Play or pause |
+| `Ctrl` `Alt` `V` | Read the clipboard |
+| `Ctrl` `Alt` `M` | Mini player |
 
-| In the app | |
+Inside the app:
+
+| Keys | Action |
 |---|---|
-| <kbd>Space</kbd> | Play / pause |
-| <kbd>←</kbd> <kbd>→</kbd> | Previous / next sentence |
-| <kbd>Ctrl</kbd>+<kbd>V</kbd> | Paste & read |
-| <kbd>Ctrl</kbd>+<kbd>E</kbd> | Edit text |
-| <kbd>Esc</kbd> | Stop |
+| `Space` | Play or pause |
+| `←` `→` | Previous or next sentence |
+| `Ctrl` `V` | Paste and read |
+| `Ctrl` `E` | Edit the text |
+| `Esc` | Stop |
 
-You can change the global shortcuts in Settings.
+The global shortcuts can be changed in Settings.
 
 ## Using your own voice server
 
-Go to Settings → Voice → **My studio API**:
+Windows voices work but can sound flat. If you run a text-to-speech server, such as Chatterbox or
+anything that speaks the OpenAI `/v1/audio/speech` format, you can use it instead. Go to
+Settings → Voice → My studio API and fill in:
 
 | Field | Example |
 |---|---|
 | Server URL | `http://localhost:8000` |
 | Endpoint | `/v1/audio/speech` |
-| API key | optional, sent as `Authorization: Bearer …` and `X-API-Key` |
-| Voice name | whatever your server expects |
+| API key | Optional. Sent as `Authorization: Bearer …` and as `X-API-Key` |
+| Voice | Whatever name your server expects |
 
-The app sends `POST {"model", "input", "voice", "response_format": "wav"}` one sentence chunk at a time, and fetches the next chunk while the current one plays.
+The app posts `{"model", "input", "voice", "response_format": "wav"}` one sentence at a time, and
+fetches the next sentence while the current one plays so there's no gap.
 
-## Troubleshooting
+## If something goes wrong
 
-- **No text found / OCR error.** Open Windows Settings → Time & language → Language & region and make sure English is installed with *Optical character recognition*.
-- **Want more natural voices?** Open Windows Settings → Time & language → Speech → *Add voices*.
-- **Something went wrong?** Errors are written to `%APPDATA%\StudyCompanion\crash.log`. Please attach it to an issue.
+- **"No text found" or an OCR error.** In Windows Settings, open Time & language → Language & region
+  and check that English is installed with the *Optical character recognition* feature.
+- **Voices sound robotic.** Windows Settings → Time & language → Speech → Add voices.
+- **A crash or odd behaviour.** Errors are written to `%APPDATA%\StudyCompanion\crash.log`. Attach it
+  to an issue and I'll look.
 
-## Project structure
+## How the code is laid out
 
 ```
 run.py                      entry point
 studycompanion/
-  app.py                    startup, single-instance, crash log
-  main_window.py            window, capture/clipboard flow, tray, mini player
+  app.py                    startup, single instance, crash log
+  main_window.py            window, capture and clipboard flow, tray, mini player
   reader.py                 text view with word highlight and click-to-jump
-  speech.py                 Windows voices + studio API engine
-  ocr.py                    Windows OCR / RapidOCR, background worker
-  capture.py                screen region selector (multi-monitor, high-DPI)
-  audio.py                  real-time binaural + ambience synthesis
-  panels.py                 focus modes, binaural, ambience, focus timer
-  pages.py                  library and settings pages
+  speech.py                 Windows voices and the studio API engine
+  ocr.py                    Windows OCR or RapidOCR, on a background worker
+  capture.py                screen region picker (multi-monitor, high DPI)
+  audio.py                  real-time binaural beat and ambience synthesis
+  panels.py                 focus modes, beats, ambience, timer
+  pages.py                  library and settings
   text.py                   OCR clean-up, tokenising, sentence chunks
-  theme.py  icons.py  brand.py  widgets.py    design system
+  theme.py icons.py brand.py widgets.py    the visual system
   platform_win.py           global hotkeys, dark title bar
 StudyCompanion.spec         PyInstaller recipe
-.github/workflows/build.yml Windows build + release
+.github/workflows/build.yml Windows build and release
 ```
 
-## A note on binaural beats
+## About binaural beats
 
-Research on binaural beats is mixed. Treat them as a pleasant background aid rather than a guarantee. Keep the volume low, use headphones, and don't use them while driving. If you have epilepsy or a heart condition, check with a doctor first.
+The research is mixed. Treat them as a pleasant background, not a guarantee. Keep the volume low, use
+headphones, and don't listen while driving. If you have epilepsy or a heart condition, ask a doctor
+first.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Made by Charlize Pauli.
