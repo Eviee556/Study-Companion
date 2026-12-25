@@ -19,10 +19,10 @@
   <img src="docs/screenshots/reading.png" width="880" alt="The reading view: a passage with the current word highlighted, and the focus controls on the right">
 </p>
 
-I made this because a lot of what I had to read was stuck inside images: lecture slides, scanned
-chapters, PDFs that wouldn't let me select anything. Copying text out of those is slow, and reading
-a screen for hours wears you down. So the app does the whole chain in one step. You snip, it
-recognises the text, tidies it up and starts reading.
+A lot of study material is stuck inside images: lecture slides, scanned chapters, PDFs that won't let
+you select anything. Copying text out of those is slow, and reading a screen for hours wears you
+down. The app does the whole chain in one step: you snip, it recognises the text, tidies it up and
+starts reading.
 
 Everything runs on your machine. Text recognition uses the OCR that already ships with Windows, and
 the default voices are your installed Windows voices. Nothing is uploaded unless you point the app at
@@ -147,7 +147,7 @@ fetches the next sentence while the current one plays so there's no gap.
   and check that English is installed with the *Optical character recognition* feature.
 - **Voices sound robotic.** Windows Settings → Time & language → Speech → Add voices.
 - **A crash or odd behaviour.** Errors are written to `%APPDATA%\StudyCompanion\crash.log`. Attach it
-  to an issue and I'll look.
+  to an issue.
 
 ## How the code is laid out
 
