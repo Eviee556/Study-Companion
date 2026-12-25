@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reading.png" width="880" alt="The reading view: a passage with the current word highlighted, and the focus controls on the right">
+  <img src="docs/screenshots/reading.png" width="880" alt="The reading view: a passage on a centred page with the current word highlighted, and the player docked along the bottom">
 </p>
 
 A lot of study material is stuck inside images: lecture slides, scanned chapters, PDFs that won't let
@@ -27,6 +27,23 @@ starts reading.
 Everything runs on your machine. Text recognition uses the OCR that already ships with Windows, and
 the default voices are your installed Windows voices. Nothing is uploaded unless you point the app at
 a voice server of your own.
+
+## The layout
+
+The window is a reading desk. A slim bar along the top holds the name, the three pages (Read, Library,
+Settings) and three text buttons: Sound, Snip and Mini player.
+
+- **Read.** The text sits on a centred page, with the source, word count and estimated time on one
+  quiet line under the title. The player is a thin bar docked at the bottom: transport buttons, a
+  scrubber with the words left, and the reading speed.
+- **Sound.** The Sound button opens a drawer on the right with the focus modes, binaural beats,
+  ambience and the focus timer, laid out as plain lists. A small filled square marks what is playing.
+- **Library** lists everything you've read as rows. **Settings** puts each group of options beside
+  its heading.
+
+<p align="center">
+  <img src="docs/screenshots/sound.png" width="880" alt="The Sound drawer open on the right of the reading page">
+</p>
 
 ## How it works
 
@@ -48,12 +65,12 @@ again to stop.
 
 | Mode | Beat | Background |
 |---|---|---|
-| Deep Focus | Beta, 16 Hz | Brown noise |
-| Calm Study | Alpha, 10 Hz | Rain |
+| Deep focus | Beta, 16 Hz | Brown noise |
+| Calm study | Alpha, 10 Hz | Rain |
 | Review | Alpha, 8.5 Hz | Soft pad |
-| Creative Flow | Theta, 6 Hz | Stream |
+| Creative flow | Theta, 6 Hz | Stream |
 | Unwind | Theta, 5 Hz | Ocean |
-| Sleep Prep | Delta, 2.5 Hz | Pink noise |
+| Sleep prep | Delta, 2.5 Hz | Pink noise |
 
 If you'd rather build your own, the beat can be any frequency from 1 to 45 Hz with its own carrier
 tone and volume, and the background can be mixed separately. Nothing is a recording: both are
@@ -66,10 +83,11 @@ synthesised live, and they duck automatically while the voice is speaking.
 - A library of everything you've snipped, with thumbnails, your reading position, search and pinning.
 - A small always-on-top mini player that shows the words as they're spoken.
 - It lives in the system tray, so the hotkeys keep working when the window is closed.
-- Five themes (Graphite, Slate, Moss, Plum and Paper) and custom colours.
+- Three themes: Paper (the default, warm off-white with an oxblood accent), Ink (the same page with a blue accent) and Night (warm near-black). The accent, desk, page and ink colours can each be changed. The spoken word is the only bright colour in any theme.
 
 <p align="center">
-  <img src="docs/screenshots/theme-paper.png" width="430" alt="The Paper theme">
+  <img src="docs/screenshots/night.png" width="430" alt="The Night theme">
+  <img src="docs/screenshots/library.png" width="430" alt="The library">
   <img src="docs/screenshots/settings.png" width="430" alt="The settings page">
 </p>
 
@@ -100,7 +118,7 @@ python run.py
 
 To build the exe yourself, run `build.bat`. It writes `dist\Study Companion\Study Companion.exe`; copy
 the whole folder. The GitHub workflow does the same on every push to `main`, and pushing a tag like
-`v2.1.0` publishes a release.
+`v2.2.0` publishes a release.
 
 ## Shortcuts
 
@@ -155,13 +173,13 @@ fetches the next sentence while the current one plays so there's no gap.
 run.py                      entry point
 studycompanion/
   app.py                    startup, single instance, crash log
-  main_window.py            window, capture and clipboard flow, tray, mini player
+  main_window.py            top bar, reading page and player, drawer, capture flow, tray, mini player
   reader.py                 text view with word highlight and click-to-jump
   speech.py                 Windows voices and the studio API engine
   ocr.py                    Windows OCR or RapidOCR, on a background worker
   capture.py                screen region picker (multi-monitor, high DPI)
   audio.py                  real-time binaural beat and ambience synthesis
-  panels.py                 focus modes, beats, ambience, timer
+  panels.py                 sound drawer: focus modes, beats, ambience, timer
   pages.py                  library and settings
   text.py                   OCR clean-up, tokenising, sentence chunks
   theme.py icons.py brand.py widgets.py    the visual system

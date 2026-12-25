@@ -29,11 +29,11 @@ BANDS = [
 ]
 
 AMBIENTS = [
-    ("pad", "Soft Pad", "warm drone"),
+    ("pad", "Soft pad", "warm drone"),
     ("rain", "Rain", "steady shower"),
     ("ocean", "Ocean", "slow swells"),
-    ("brown", "Brown Noise", "deep rumble"),
-    ("pink", "Pink Noise", "balanced hush"),
+    ("brown", "Brown noise", "deep rumble"),
+    ("pink", "Pink noise", "balanced hush"),
     ("stream", "Stream", "flowing water"),
 ]
 

@@ -1,51 +1,34 @@
-"""App mark, drawn in code: an open book with sound waves rising from it."""
+"""App mark, drawn in code: lines of text with one highlighted word."""
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+
+INK = "#7a2a26"
+PAPER = "#f6f1e6"
+MARK = "#f1cf4a"
 
 
-def paint_mark(p: QPainter, size: float, accent: str = "#e8c65a", bg: bool = True):
+def paint_mark(p: QPainter, size: float, fill: str = INK):
     s = size / 64.0
     p.setRenderHint(QPainter.Antialiasing)
-    if bg:
-        p.setPen(Qt.NoPen)
-        p.setBrush(QColor("#1a1a18"))
-        p.drawRoundedRect(QRectF(0, 0, size, size), 14 * s, 14 * s)
-    acc = QColor(accent)
-    # sound waves
-    pen = QPen(acc, 3.2 * s)
-    pen.setCapStyle(Qt.RoundCap)
-    p.setPen(pen)
-    p.setBrush(Qt.NoBrush)
-    for i, r in enumerate((7, 13, 19)):
-        c = QColor(acc)
-        c.setAlphaF(1.0 - i * 0.28)
-        pen.setColor(c)
-        p.setPen(pen)
-        p.drawArc(QRectF(32 * s - r * s, 26 * s - r * s, 2 * r * s, 2 * r * s), 40 * 16, 100 * 16)
-    # book
-    page = QColor("#f2ede4")
-    p.setPen(QPen(page, 3 * s, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-    path = QPainterPath(QPointF(32 * s, 50 * s))
-    path.cubicTo(QPointF(26 * s, 45 * s), QPointF(18 * s, 44 * s), QPointF(11 * s, 45 * s))
-    path.lineTo(QPointF(11 * s, 31 * s))
-    path.cubicTo(QPointF(18 * s, 30 * s), QPointF(26 * s, 31 * s), QPointF(32 * s, 36 * s))
-    path.cubicTo(QPointF(38 * s, 31 * s), QPointF(46 * s, 30 * s), QPointF(53 * s, 31 * s))
-    path.lineTo(QPointF(53 * s, 45 * s))
-    path.cubicTo(QPointF(46 * s, 44 * s), QPointF(38 * s, 45 * s), QPointF(32 * s, 50 * s))
-    path.closeSubpath()
-    p.drawPath(path)
-    p.drawLine(QPointF(32 * s, 36 * s), QPointF(32 * s, 50 * s))
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(fill))
+    p.drawRoundedRect(QRectF(0, 0, size, size), 3 * s, 3 * s)
+    p.setBrush(QColor(PAPER))
+    for y, x1 in ((15, 52), (28, 28), (41, 44)):          # lines of text
+        p.drawRect(QRectF(12 * s, y * s, (x1 - 12) * s, 5 * s))
+    p.setBrush(QColor(MARK))                                # the spoken word
+    p.drawRect(QRectF(30 * s, 25.5 * s, 22 * s, 10 * s))
 
 
-def app_icon(accent: str = "#e8c65a") -> QIcon:
+def app_icon() -> QIcon:
     ic = QIcon()
     for sz in (16, 24, 32, 48, 64, 128, 256):
         pm = QPixmap(sz, sz)
         pm.fill(Qt.transparent)
         p = QPainter(pm)
-        paint_mark(p, sz, accent)
+        paint_mark(p, sz)
         p.end()
         ic.addPixmap(pm)
     return ic

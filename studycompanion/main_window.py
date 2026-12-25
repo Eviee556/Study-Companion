@@ -1,19 +1,19 @@
-"""Main window: navigation rail, reading workspace, soundscape/timer panel, mini player."""
+"""Main window: top bar, reading desk with a docked player, sound drawer, mini player."""
 from __future__ import annotations
 
 import hashlib
 import time
 import uuid
 
-from PySide6.QtCore import QByteArray, QSettings, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QImage, QKeySequence, QPainter, QShortcut
+from PySide6.QtCore import QByteArray, QPoint, QSettings, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QImage, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QMenu, QPushButton, QScrollArea, QSizePolicy, QSlider, QStackedWidget,
                                QSystemTrayIcon, QVBoxLayout, QWidget)
 
 from . import APP_NAME, icons
 from .audio import SoundscapeEngine
-from .brand import app_icon, paint_mark
+from .brand import app_icon
 from .capture import RegionCapture
 from .ocr import OcrService
 from .pages import SOURCE_LABEL, LibraryPage, SettingsPage
@@ -23,27 +23,15 @@ from .reader import ReaderView
 from .speech import StudioVoice, SystemVoice
 from .storage import Library
 from .text import chunks, tokenize
-from .theme import resolve, stylesheet
-from .widgets import Toast, card, label
+from .theme import DEFAULT_THEME, canonical, resolve, stylesheet
+from .widgets import Toast, hrow, label, rule, sheet
 
 WELCOME = ("Welcome to Study Companion. Snip any text on your screen and I will read it aloud, "
            "highlighting each word as I go.\n\n"
            "Press Control Alt S from any app, or use Windows Shift S as usual. Snips are picked up from the "
            "clipboard automatically, so there is nothing to paste.\n\n"
-           "Click any word to jump there. Pick a focus mode on the right to play binaural beats and a calm "
+           "Click any word to jump there. Open Sound in the top bar to play binaural beats and a calm "
            "ambience underneath while you study, and start the focus timer when you are ready.")
-
-
-class BrandMark(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.setFixedSize(40, 40)
-        self.accent = "#e8c65a"
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        paint_mark(p, 40, self.accent)
-        p.end()
 
 
 class MainWindow(QMainWindow):
@@ -99,10 +87,14 @@ class MainWindow(QMainWindow):
         self.stack_modes.addWidget(self.full)
         self.mini = self._build_mini()
         self.stack_modes.addWidget(self.mini)
-        h = QHBoxLayout(self.full)
-        h.setContentsMargins(0, 0, 0, 0)
+        v = QVBoxLayout(self.full)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(0)
+        v.addWidget(self._build_topbar())
+        v.addWidget(rule())
+        h = QHBoxLayout()
         h.setSpacing(0)
-        h.addWidget(self._build_rail())
+        v.addLayout(h, 1)
         self.pages = QStackedWidget()
         h.addWidget(self.pages, 1)
         self.pages.addWidget(self._build_read_page())
@@ -113,6 +105,8 @@ class MainWindow(QMainWindow):
         self.settings_page.changed.connect(self._settings_changed)
         self.settings_page.testVoice.connect(self._test_voice)
         self.pages.addWidget(self.settings_page)
+        h.addWidget(self._build_drawer())
+        self._speed_changed(self.speed.value())
         self.toast = Toast(self.full)
 
         self._build_tray()
@@ -141,8 +135,8 @@ class MainWindow(QMainWindow):
         self.sound.prepare_textures()
 
     # ================================================================== building
-    def _icon_btn(self, name: str, tip: str, size: int = 40, icon_size: int = 18, obj: str = "IconButton",
-                  checkable=False, role: str = "muted") -> QPushButton:
+    def _icon_btn(self, name: str, tip: str, size: int = 36, icon_size: int = 16, obj: str = "Square",
+                  checkable=False, role: str = "ink") -> QPushButton:
         b = QPushButton()
         b.setObjectName(obj)
         b.setFixedSize(size, size)
@@ -153,34 +147,71 @@ class MainWindow(QMainWindow):
         self._icon_buttons.append((b, name, icon_size, role))
         return b
 
-    def _build_rail(self) -> QWidget:
-        rail = QFrame()
-        rail.setObjectName("Rail")
-        rail.setFixedWidth(76)
-        v = QVBoxLayout(rail)
-        v.setContentsMargins(14, 18, 14, 18)
-        v.setSpacing(8)
-        self.brand = BrandMark()
-        v.addWidget(self.brand, 0, Qt.AlignHCenter)
-        v.addSpacing(18)
+    def _build_topbar(self) -> QWidget:
+        bar = QFrame()
+        bar.setObjectName("TopBar")
+        bar.setFixedHeight(52)
+        h = QHBoxLayout(bar)
+        h.setContentsMargins(28, 0, 28, 0)
+        h.setSpacing(28)
+        h.addWidget(label(APP_NAME, "Wordmark"))
+        h.addSpacing(16)
         self.nav_group = QButtonGroup(self)
         self.nav: dict[str, QPushButton] = {}
-        for i, (key, ic, tip) in enumerate((("read", "book", "Read"), ("library", "library", "Library"),
-                                            ("settings", "settings", "Settings"))):
-            b = self._icon_btn(ic, tip, 48, 22, "RailButton", True, "nav")
+        for i, (key, text) in enumerate((("read", "Read"), ("library", "Library"), ("settings", "Settings"))):
+            b = QPushButton(text)
+            b.setObjectName("Tab")
+            b.setCheckable(True)
+            b.setFixedHeight(52)
+            b.setCursor(Qt.PointingHandCursor)
             self.nav_group.addButton(b)
             b.clicked.connect(lambda _=False, idx=i, k=key: self._go(idx, k))
             self.nav[key] = b
-            v.addWidget(b, 0, Qt.AlignHCenter)
+            h.addWidget(b)
         self.nav["read"].setChecked(True)
+        h.addStretch(1)
+        self.btn_sound = QPushButton("Sound")
+        self.btn_sound.setCheckable(True)
+        self.btn_sound.setToolTip("Focus modes, binaural beats, ambience and the focus timer")
+        self.btn_capture = QPushButton("Snip")
+        self.btn_capture.clicked.connect(self.start_capture)
+        self.btn_mini = QPushButton("Mini player")
+        self.btn_mini.setToolTip("A small player that stays on top (Ctrl+M)")
+        self.btn_mini.clicked.connect(self.toggle_mini)
+        for b in (self.btn_sound, self.btn_capture, self.btn_mini):
+            b.setObjectName("TextAction")
+            b.setCursor(Qt.PointingHandCursor)
+            h.addWidget(b)
+        return bar
+
+    def _build_drawer(self) -> QWidget:
+        self.drawer = QScrollArea()
+        self.drawer.setObjectName("Drawer")
+        self.drawer.setWidgetResizable(True)
+        self.drawer.setFixedWidth(392)
+        self.drawer.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        inner = QWidget()
+        v = QVBoxLayout(inner)
+        v.setContentsMargins(28, 22, 24, 28)
+        v.setSpacing(0)
+        close = QPushButton("Close")
+        close.setObjectName("Small")
+        close.setCursor(Qt.PointingHandCursor)
+        close.clicked.connect(lambda: self.btn_sound.setChecked(False))
+        v.addLayout(hrow(label("Sound", "H2"), None, close))
+        v.addSpacing(16)
+        self.sound_panel = SoundscapePanel(self.sound, self.s)
+        v.addWidget(self.sound_panel)
+        v.addSpacing(20)
+        self.timer_panel = TimerPanel(self.s)
+        self.timer_panel.phaseChanged.connect(self._timer_phase)
+        self.timer_panel.phaseCompleted.connect(self._timer_completed)
+        v.addWidget(self.timer_panel)
         v.addStretch(1)
-        self.rail_capture = self._icon_btn("capture", "Snip text from screen", 48, 22, "RailButton", False, "accent")
-        self.rail_capture.clicked.connect(self.start_capture)
-        v.addWidget(self.rail_capture, 0, Qt.AlignHCenter)
-        mini = self._icon_btn("mini", "Mini player (stays on top)", 48, 22, "RailButton", False, "nav")
-        mini.clicked.connect(self.toggle_mini)
-        v.addWidget(mini, 0, Qt.AlignHCenter)
-        return rail
+        self.drawer.setWidget(inner)
+        self.drawer.setVisible(False)
+        self.btn_sound.toggled.connect(self.drawer.setVisible)
+        return self.drawer
 
     def _go(self, idx: int, key: str):
         if self.reader.editing:
@@ -192,119 +223,109 @@ class MainWindow(QMainWindow):
 
     def _build_read_page(self) -> QWidget:
         page = QWidget()
-        h = QHBoxLayout(page)
-        h.setContentsMargins(28, 24, 20, 20)
-        h.setSpacing(20)
+        pv = QVBoxLayout(page)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(0)
+        col, sh = sheet(920)
 
-        # ---------------------------------------------------- centre column
-        center = QVBoxLayout()
-        center.setSpacing(14)
-        head = QHBoxLayout()
-        head.setSpacing(10)
-        titles = QVBoxLayout()
-        titles.setSpacing(3)
-        self.eyebrow = label("", "Eyebrow")
+        # ---------------------------------------------------- title and one quiet line of metadata
+        self.head = QWidget()
+        hv = QVBoxLayout(self.head)
+        hv.setContentsMargins(64, 40, 64, 4)
+        hv.setSpacing(8)
         self.title = label("Study Companion", "H1")
         self.title.setMinimumWidth(120)
         self.title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        titles.addWidget(self.eyebrow)
-        titles.addWidget(self.title)
-        head.addLayout(titles, 1)
-        self.status = label("Ready", "StatusPill")
-        head.addWidget(self.status, 0, Qt.AlignVCenter)
-        self.btn_capture = QPushButton("  Snip text")
-        self.btn_capture.setObjectName("Primary")
-        self.btn_capture.setCursor(Qt.PointingHandCursor)
-        self.btn_capture.clicked.connect(self.start_capture)
-        self._icon_buttons.append((self.btn_capture, "capture", 18, "on_accent"))
-        head.addWidget(self.btn_capture)
-        self.btn_paste = self._icon_btn("clipboard", "Paste & read (Ctrl+V)")
+        hv.addWidget(self.title)
+        meta = QHBoxLayout()
+        meta.setSpacing(2)
+        self.eyebrow = label("", "Eyebrow")
+        meta.addWidget(self.eyebrow, 1)
+        self.btn_paste = self._tool("Paste", "Paste and read (Ctrl+V)")
         self.btn_paste.clicked.connect(self.read_clipboard)
-        self.btn_open = self._icon_btn("image", "Open an image file…")
+        self.btn_open = self._tool("Open image", "Open an image file (Ctrl+O)")
         self.btn_open.clicked.connect(self.open_image)
-        self.btn_edit = self._icon_btn("edit", "Edit text (Ctrl+E)", checkable=True)
+        self.btn_edit = self._tool("Edit", "Edit the text (Ctrl+E)", checkable=True)
         self.btn_edit.toggled.connect(self._toggle_edit)
-        self.btn_more = self._icon_btn("plus", "New / copy / clear")
+        self.btn_more = self._tool("More", "New page, copy, rename, tidy")
         self.btn_more.clicked.connect(self._more_menu)
         for b in (self.btn_paste, self.btn_open, self.btn_edit, self.btn_more):
-            head.addWidget(b)
-        center.addLayout(head)
-
-        reader_card, rl = card(margins=(8, 8, 8, 8), spacing=0)
+            meta.addWidget(b)
+        hv.addLayout(meta)
+        sh.addWidget(self.head)
         self.reader = ReaderView()
         self.reader.wordClicked.connect(self._jump)
         self.reader.textEdited.connect(self._text_edited)
-        rl.addWidget(self.reader)
-        center.addWidget(reader_card, 1)
+        self.reader.sideChanged.connect(lambda side: self.head.layout().setContentsMargins(side + 4, 40, side + 4, 4))
+        sh.addWidget(self.reader, 1)
+        pv.addWidget(col, 1)
+        pv.addWidget(rule())
 
-        # transport
-        tc, tl = card(margins=(16, 12, 18, 12), spacing=8)
-        row = QHBoxLayout()
-        row.setSpacing(10)
-        self.btn_restart = self._icon_btn("restart", "Start over", 38, 16)
+        # ---------------------------------------------------- player docked at the bottom
+        bar = QFrame()
+        bar.setObjectName("Player")
+        pl = QHBoxLayout(bar)
+        pl.setContentsMargins(28, 12, 28, 12)
+        pl.setSpacing(6)
+        self.btn_restart = self._icon_btn("restart", "Start over", 36, 16)
         self.btn_restart.clicked.connect(lambda: self._jump(0))
-        self.btn_back = self._icon_btn("back", "Previous sentence (←)", 38, 16)
+        self.btn_back = self._icon_btn("back", "Previous sentence (Left)", 36, 16)
         self.btn_back.clicked.connect(lambda: self._skip(-1))
         self.btn_play = QPushButton()
         self.btn_play.setObjectName("PlayButton")
-        self.btn_play.setFixedSize(56, 56)
-        self.btn_play.setIconSize(QSize(22, 22))
+        self.btn_play.setFixedSize(44, 36)
+        self.btn_play.setIconSize(QSize(18, 18))
         self.btn_play.setCursor(Qt.PointingHandCursor)
-        self.btn_play.setToolTip("Play / pause (Space)")
+        self.btn_play.setToolTip("Play or pause (Space)")
         self.btn_play.clicked.connect(self.toggle_play)
-        self.btn_fwd = self._icon_btn("forward", "Next sentence (→)", 38, 16)
+        self.btn_fwd = self._icon_btn("forward", "Next sentence (Right)", 36, 16)
         self.btn_fwd.clicked.connect(lambda: self._skip(1))
         for b in (self.btn_restart, self.btn_back, self.btn_play, self.btn_fwd):
-            row.addWidget(b)
-        row.addSpacing(10)
+            pl.addWidget(b)
+        pl.addSpacing(18)
         prog_col = QVBoxLayout()
-        prog_col.setSpacing(4)
+        prog_col.setSpacing(2)
         self.progress = QSlider(Qt.Horizontal)
+        self.progress.setObjectName("Scrubber")
         self.progress.setRange(0, 0)
         self.progress.setCursor(Qt.PointingHandCursor)
         self.progress.sliderReleased.connect(lambda: self._jump(self.progress.value()))
         prog_col.addWidget(self.progress)
-        self.prog_label = label("", "Mono")
-        prog_col.addWidget(self.prog_label)
-        row.addLayout(prog_col, 1)
-        row.addSpacing(14)
-        sp_col = QVBoxLayout()
-        sp_col.setSpacing(4)
+        line = QHBoxLayout()
+        self.prog_label = label("", "Num")
+        self.status = label("Ready", "Status")
+        line.addWidget(self.prog_label)
+        line.addStretch(1)
+        line.addWidget(self.status)
+        prog_col.addLayout(line)
+        pl.addLayout(prog_col, 1)
+        pl.addSpacing(18)
+        # the slider is the model for speed (50-250); the text button is the control
         self.speed = QSlider(Qt.Horizontal)
         self.speed.setRange(50, 250)
-        self.speed.setFixedWidth(150)
-        self.speed.setCursor(Qt.PointingHandCursor)
         self.speed.setValue(int(self.s.value("read/speed", 100)))
         self.speed.valueChanged.connect(self._speed_changed)
-        self.speed.sliderReleased.connect(lambda: self.voice.set_speed(self.speed.value() / 100))
-        self.speed_label = label("", "Mono")
-        sp_col.addWidget(self.speed)
-        sp_col.addWidget(self.speed_label)
-        row.addLayout(sp_col)
-        tl.addLayout(row)
-        center.addWidget(tc)
-        h.addLayout(center, 1)
-
-        # ---------------------------------------------------- right panel
-        side_scroll = QScrollArea()
-        side_scroll.setWidgetResizable(True)
-        side_scroll.setFixedWidth(392)
-        side = QWidget()
-        sv = QVBoxLayout(side)
-        sv.setContentsMargins(0, 0, 10, 0)
-        sv.setSpacing(14)
-        self.sound_panel = SoundscapePanel(self.sound, self.s)
-        sv.addWidget(self.sound_panel)
-        self.timer_panel = TimerPanel(self.s)
-        self.timer_panel.phaseChanged.connect(self._timer_phase)
-        self.timer_panel.phaseCompleted.connect(self._timer_completed)
-        sv.addWidget(self.timer_panel)
-        sv.addStretch(1)
-        side_scroll.setWidget(side)
-        h.addWidget(side_scroll)
-        self.side_scroll = side_scroll
-        self._speed_changed(self.speed.value())
+        self.speed_label = QPushButton()
+        self.speed_label.setCursor(Qt.PointingHandCursor)
+        self.speed_label.setToolTip("Reading speed")
+        self.speed_label.clicked.connect(self._speed_menu)
+        pl.addWidget(self.speed_label)
+        pv.addWidget(bar)
         return page
+
+    def _tool(self, text: str, tip: str, checkable: bool = False) -> QPushButton:
+        b = QPushButton(text)
+        b.setObjectName("Small")
+        b.setToolTip(tip)
+        b.setCheckable(checkable)
+        b.setCursor(Qt.PointingHandCursor)
+        return b
+
+    def _speed_menu(self):
+        m = QMenu(self)
+        for v in (50, 75, 100, 125, 150, 175, 200, 250):
+            m.addAction(f"{v / 100:.2f}×", lambda v=v: self.speed.setValue(v))
+        m.exec(self.speed_label.mapToGlobal(QPoint(0, 0)) - QPoint(0, m.sizeHint().height()))
 
     def _build_mini(self) -> QWidget:
         w = QWidget()
@@ -322,19 +343,18 @@ class MainWindow(QMainWindow):
         row.setSpacing(8)
         self.mini_play = QPushButton()
         self.mini_play.setObjectName("PlayButton")
-        self.mini_play.setFixedSize(40, 40)
-        self.mini_play.setStyleSheet("border-radius:20px;")
+        self.mini_play.setFixedSize(44, 34)
         self.mini_play.setIconSize(QSize(16, 16))
         self.mini_play.clicked.connect(self.toggle_play)
         mb = self._icon_btn("back", "Previous sentence", 34, 14)
         mb.clicked.connect(lambda: self._skip(-1))
         mf = self._icon_btn("forward", "Next sentence", 34, 14)
         mf.clicked.connect(lambda: self._skip(1))
-        mc = self._icon_btn("capture", "Snip text", 34, 15, role="accent")
+        mc = self._icon_btn("capture", "Snip text", 34, 15)
         mc.clicked.connect(self.start_capture)
         self.mini_sound = self._icon_btn("headphones", "Soundscape on/off", 34, 15, checkable=True)
         self.mini_sound.clicked.connect(self._mini_sound_toggle)
-        self.mini_prog = label("", "Mono")
+        self.mini_prog = label("", "Num")
         exp = self._icon_btn("expand", "Back to full window", 34, 14)
         exp.clicked.connect(self.toggle_mini)
         for b in (self.mini_play, mb, mf, mc, self.mini_sound):
@@ -384,20 +404,15 @@ class MainWindow(QMainWindow):
 
     # ================================================================== theme / settings
     def apply_theme(self):
-        name = self.s.value("theme/name", "Graphite")
+        name = canonical(self.s.value("theme/name", DEFAULT_THEME))
         p = resolve(name, self.settings_page.custom_colors())
         self.palette_ = p
         self.app.setStyleSheet(stylesheet(p))
         for b, ic, sz, role in self._icon_buttons:
-            col = {"muted": p["muted"], "nav": p["muted"], "accent": p["accent"], "on_accent": p["on_accent"]}[role]
-            b.setIcon(icons.icon(ic, col, sz, active=p["accent"] if role == "nav" or b.isCheckable() else None))
-        self.brand.accent = p["accent"]
-        self.brand.update()
-        self.reader.set_colors(p["text"], p["spoken"], p["accent"])
-        self.sound_panel.set_colors(p["track"], p["accent"])
-        self.timer_panel.set_colors(p["track"], p["accent"])
+            col = {"muted": p["muted"], "ink": p["text"], "accent": p["accent"], "on_accent": p["on_accent"]}[role]
+            b.setIcon(icons.icon(ic, col, sz, active=p["accent"] if b.isCheckable() else None))
+        self.reader.set_colors(p["text"], p["spoken"], p["mark"], p["on_mark"])
         self.library_page.set_colors(p)
-        self.capture.accent = p["accent"]
         self._update_play_icon()
         dark_title_bar(self, not (QColorLight(p["bg"])))
         self._update_mini_text()
@@ -727,7 +742,7 @@ class MainWindow(QMainWindow):
             self._update_progress(target)
 
     def _speed_changed(self, v):
-        self.speed_label.setText(f"Speed  {v / 100:.2f}×")
+        self.speed_label.setText(f"Speed {v / 100:.2f}×")
         self.s.setValue("read/speed", v)
         if not self.speed.isSliderDown():
             self.voice.set_speed(v / 100)
@@ -748,7 +763,7 @@ class MainWindow(QMainWindow):
             self.progress.setValue(idx)
         left = max(0, n - idx)
         secs = int(left / (2.9 * self.speed.value() / 100)) if n else 0
-        self.prog_label.setText(f"{min(idx + 1, n)} / {n} words   ·   {secs // 60}:{secs % 60:02d} left" if n else "No text yet")
+        self.prog_label.setText(f"{min(idx + 1, n)} of {n} words  ·  {secs // 60}:{secs % 60:02d} left" if n else "No text yet")
         self.mini_prog.setText(f"{int(100 * idx / max(1, n - 1))}%" if n else "")
 
     def _save_position(self):
@@ -771,7 +786,7 @@ class MainWindow(QMainWindow):
         if playing is None:
             playing = self.voice.is_playing() if hasattr(self, "voice") else False
         col = self.palette_.get("on_accent", "#fff")
-        ic = icons.icon("pause" if playing else "play", col, 22)
+        ic = icons.icon("pause" if playing else "play", col, 18)
         self.btn_play.setIcon(ic)
         self.mini_play.setIcon(ic)
 
@@ -867,7 +882,7 @@ class MainWindow(QMainWindow):
         for i in range(a, b):
             w = escape(toks[i].text)
             if i == cur:
-                parts.append(f"<span style='background:{self.palette_['accent']};color:{self.palette_['on_accent']};'>&nbsp;{w}&nbsp;</span>")
+                parts.append(f"<span style='background:{self.palette_['mark']};color:{self.palette_['on_mark']};'>&nbsp;{w}&nbsp;</span>")
             elif i < cur:
                 parts.append(f"<span style='color:{self.palette_['muted']}'>{w}</span>")
             else:
@@ -922,11 +937,6 @@ class MainWindow(QMainWindow):
         self.hotkeys.unregister_all()
         self.sound.shutdown()
         self.tray.hide()
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        if hasattr(self, "side_scroll"):
-            self.side_scroll.setVisible(self.width() >= 1120 or self._mini)
 
 
 def QColorLight(c: str) -> bool:

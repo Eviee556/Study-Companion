@@ -1,12 +1,12 @@
 """Small reusable widgets used across the UI."""
 from __future__ import annotations
 
-import math
-
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import (QButtonGroup, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
                                QPushButton, QSizePolicy, QSlider, QVBoxLayout, QWidget)
+
+from .theme import CURRENT, DEFAULT_THEME, PRESETS
 
 
 def label(text: str, obj: str = "", wrap: bool = False) -> QLabel:
@@ -17,19 +17,37 @@ def label(text: str, obj: str = "", wrap: bool = False) -> QLabel:
     return lb
 
 
-def card(obj: str = "Card", margins=(18, 16, 18, 16), spacing=12) -> tuple[QFrame, QVBoxLayout]:
-    f = QFrame()
-    f.setObjectName(obj)
-    lay = QVBoxLayout(f)
+def body(margins=(0, 0, 0, 0), spacing=12) -> tuple[QWidget, QVBoxLayout]:
+    """A plain container: no frame, no fill. Regions are separated by rules, not boxes."""
+    w = QWidget()
+    lay = QVBoxLayout(w)
     lay.setContentsMargins(*margins)
     lay.setSpacing(spacing)
-    return f, lay
+    return w, lay
 
 
-def divider() -> QFrame:
+def rule() -> QFrame:
     d = QFrame()
-    d.setObjectName("Divider")
+    d.setObjectName("Rule")
     return d
+
+
+def sheet(max_width: int) -> tuple[QWidget, QVBoxLayout]:
+    """A page column centred on the desk; returns (outer widget, layout inside the sheet)."""
+    outer = QWidget()
+    h = QHBoxLayout(outer)
+    h.setContentsMargins(24, 24, 24, 0)
+    h.setSpacing(0)
+    f = QFrame()
+    f.setObjectName("Sheet")
+    f.setMaximumWidth(max_width)
+    f.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+    lay = QVBoxLayout(f)
+    lay.setContentsMargins(0, 0, 0, 0)
+    h.addStretch(1)
+    h.addWidget(f, 100)
+    h.addStretch(1)
+    return outer, lay
 
 
 def hrow(*widgets, spacing=8, stretch_at: int | None = None) -> QHBoxLayout:
@@ -46,27 +64,28 @@ def hrow(*widgets, spacing=8, stretch_at: int | None = None) -> QHBoxLayout:
     return lay
 
 
-class Segmented(QFrame):
+class Segmented(QWidget):
+    """Text choices in a row; the current one is underlined."""
     changed = Signal(str)
 
-    def __init__(self, options: list[tuple[str, str]]):
+    def __init__(self, options: list[tuple[str, str]], spacing: int = 18):
         super().__init__()
-        self.setObjectName("Segmented")
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(4, 4, 4, 4)
-        lay.setSpacing(4)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(spacing)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.buttons: dict[str, QPushButton] = {}
         for key, text in options:
             b = QPushButton(text)
+            b.setObjectName("SegBtn")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
             self.group.addButton(b)
             self.buttons[key] = b
             b.clicked.connect(lambda _=False, k=key: self.changed.emit(k))
             lay.addWidget(b)
+        lay.addStretch(1)
 
     def set(self, key: str):
         if key in self.buttons:
@@ -79,37 +98,50 @@ class Segmented(QFrame):
         return ""
 
 
-class PresetCard(QPushButton):
-    """A checkable card with a title, subtitle and an optional mono caption."""
+class RowButton(QAbstractButton):
+    """A flat list row: name on the left, detail on the right, a filled square when active."""
 
-    def __init__(self, title: str, sub: str = "", caption: str = ""):
+    def __init__(self, title: str, caption: str = ""):
         super().__init__()
-        self.setObjectName("PresetCard")
+        self.title, self.caption = title, caption
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(8, 8, 8, 8)
-        lay.setSpacing(1)
-        t = QLabel(title)
-        t.setAlignment(Qt.AlignCenter)
-        t.setStyleSheet("font-weight:600;font-size:13px;background:transparent;")
-        lay.addWidget(t)
-        if sub:
-            s = QLabel(sub)
-            s.setObjectName("Fine")
-            s.setAlignment(Qt.AlignCenter)
-            s.setStyleSheet("background:transparent;")
-            lay.addWidget(s)
-        if caption:
-            c = QLabel(caption)
-            c.setObjectName("Mono")
-            c.setAlignment(Qt.AlignCenter)
-            c.setStyleSheet("font-size:10px;background:transparent;")
-            lay.addWidget(c)
-        for lb in self.findChildren(QLabel):
-            lb.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.setMinimumHeight(58 if caption else 50)
+        self.setFixedHeight(40)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._hover = False
+
+    def enterEvent(self, e):
+        self._hover = True
+        self.update()
+
+    def leaveEvent(self, e):
+        self._hover = False
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        pal = CURRENT or PRESETS[DEFAULT_THEME]
+        w, h = self.width(), self.height()
+        if self._hover and not self.isChecked():
+            p.fillRect(0, 0, w, h - 1, QColor(pal["surface2"]))
+        p.fillRect(0, h - 1, w, 1, QColor(pal["border"]))
+        if self.isChecked():
+            p.fillRect(QRectF(0, (h - 8) / 2, 8, 8), QColor(pal["accent"]))
+        f = QFont(self.font())
+        f.setPixelSize(14)
+        f.setWeight(QFont.Medium if self.isChecked() else QFont.Normal)
+        p.setFont(f)
+        p.setPen(QColor(pal["text"]))
+        p.drawText(QRectF(20, 0, w - 20, h - 1), Qt.AlignVCenter | Qt.AlignLeft, self.title)
+        f.setPixelSize(12)
+        f.setWeight(QFont.Normal)
+        p.setFont(f)
+        p.setPen(QColor(pal["muted"]))
+        p.drawText(QRectF(0, 0, w, h - 1), Qt.AlignVCenter | Qt.AlignRight, self.caption)
+        p.end()
+
+    def sizeHint(self):
+        return QSize(200, 40)
 
 
 class SliderRow(QWidget):
@@ -131,7 +163,7 @@ class SliderRow(QWidget):
         self.slider.setValue(value)
         self.slider.setCursor(Qt.PointingHandCursor)
         self.readout = QLabel(fmt(value))
-        self.readout.setObjectName("Mono")
+        self.readout.setObjectName("Num")
         self.readout.setFixedWidth(52)
         self.readout.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         lay.addWidget(self.name)
@@ -150,90 +182,12 @@ class SliderRow(QWidget):
         self.slider.setValue(v)
 
 
-class Ring(QWidget):
-    """Circular progress ring used by the focus timer."""
-
-    def __init__(self, size: int = 168):
-        super().__init__()
-        self.setFixedSize(size, size)
-        self._progress = 0.0
-        self.track = QColor("#333")
-        self.color = QColor("#e8c65a")
-
-    def setColors(self, track: str, color: str):
-        self.track, self.color = QColor(track), QColor(color)
-        self.update()
-
-    def setProgress(self, v: float):
-        self._progress = max(0.0, min(1.0, v))
-        self.update()
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        r = QRectF(8, 8, self.width() - 16, self.height() - 16)
-        pen = QPen(self.track, 7)
-        pen.setCapStyle(Qt.RoundCap)
-        p.setPen(pen)
-        p.drawArc(r, 0, 360 * 16)
-        if self._progress > 0:
-            pen.setColor(self.color)
-            p.setPen(pen)
-            p.drawArc(r, 90 * 16, int(-360 * 16 * self._progress))
-        p.end()
-
-
-class Visualizer(QWidget):
-    """Gentle animated bars showing the current soundscape (purely decorative)."""
-
-    def __init__(self):
-        super().__init__()
-        self.setFixedHeight(34)
-        self.active = False
-        self.speed = 10.0
-        self.color = QColor("#e8c65a")
-        self.track = QColor("#333")
-        self._t = 0.0
-        self._timer = QTimer(self)
-        self._timer.setInterval(50)
-        self._timer.timeout.connect(self._tick)
-        self._timer.start()
-
-    def setColors(self, track, color):
-        self.track, self.color = QColor(track), QColor(color)
-
-    def _tick(self):
-        if self.active or self._t == 0:
-            self._t += 0.05 * (0.6 + self.speed / 25)
-            self.update()
-
-    def paintEvent(self, _):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        n = 48
-        w = self.width() / n
-        h = self.height()
-        for i in range(n):
-            if self.active:
-                a = 0.5 + 0.5 * math.sin(self._t * 3 + i * 0.35) * math.sin(self._t * 1.3 + i * 0.11)
-                bh = 4 + (h - 6) * abs(a)
-                c = QColor(self.color)
-                c.setAlphaF(0.35 + 0.55 * abs(a))
-            else:
-                bh = 3
-                c = self.track
-            p.setPen(Qt.NoPen)
-            p.setBrush(c)
-            p.drawRoundedRect(QRectF(i * w + w * 0.25, (h - bh) / 2, w * 0.5, bh), 1.5, 1.5)
-        p.end()
-
-
 class Toast(QFrame):
     def __init__(self, parent: QWidget):
         super().__init__(parent)
         self.setObjectName("Toast")
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(16, 10, 16, 10)
+        lay.setContentsMargins(18, 10, 18, 10)
         self.lbl = QLabel("")
         lay.addWidget(self.lbl)
         self.eff = QGraphicsOpacityEffect(self)
@@ -251,7 +205,7 @@ class Toast(QFrame):
         self.lbl.setText(text)
         self.adjustSize()
         par = self.parentWidget()
-        self.move((par.width() - self.width()) // 2, par.height() - self.height() - 28)
+        self.move((par.width() - self.width()) // 2, par.height() - self.height() - 92)
         self.show()
         self.raise_()
         self.anim.stop()

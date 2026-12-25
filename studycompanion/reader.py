@@ -11,6 +11,7 @@ from .text import Token, token_at, tokenize
 class ReaderView(QTextEdit):
     wordClicked = Signal(int)
     textEdited = Signal()
+    sideChanged = Signal(int)   # side margin of the text column, so the title above can line up
 
     def __init__(self):
         super().__init__()
@@ -26,8 +27,8 @@ class ReaderView(QTextEdit):
         self.dim_spoken = True
         self.measure = 72          # max characters per line
         self.line_height = 165     # percent
-        self.colors = {"highlight": QColor(226, 137, 59, 80), "spoken": QColor("#888"), "text": QColor("#eee"),
-                       "accent": QColor("#e8c65a")}
+        self.colors = {"mark": QColor("#f1cf4a"), "spoken": QColor("#888"), "text": QColor("#222"),
+                       "on_mark": QColor("#1d1b18")}
         self._press_pos = None
         self._scroll_anim = QPropertyAnimation(self.verticalScrollBar(), b"value", self)
         self._scroll_anim.setDuration(380)
@@ -93,10 +94,8 @@ class ReaderView(QTextEdit):
         self.measure = chars
         self._update_margins()
 
-    def set_colors(self, text: str, muted: str, accent: str, highlight_alpha: float = 0.30):
-        hl = QColor(accent)
-        hl.setAlphaF(highlight_alpha)
-        self.colors = {"highlight": hl, "spoken": QColor(muted), "text": QColor(text), "accent": QColor(accent)}
+    def set_colors(self, text: str, muted: str, mark: str, on_mark: str):
+        self.colors = {"mark": QColor(mark), "spoken": QColor(muted), "text": QColor(text), "on_mark": QColor(on_mark)}
         self.highlight(self.current)
 
     def _apply_block_format(self):
@@ -116,6 +115,8 @@ class ReaderView(QTextEdit):
         target = int(avg * self.measure)
         side = max(16, (self.width() - target) // 2)
         self.setViewportMargins(side, 18, side, 18)
+        self.document().setTextWidth(self.viewport().width())   # the margins changed after the wrap width was set
+        self.sideChanged.emit(side)
 
     # ---------------------------------------------------------------- highlighting
     def highlight(self, index: int):
@@ -141,11 +142,9 @@ class ReaderView(QTextEdit):
         c.setPosition(tok.end, QTextCursor.KeepAnchor)
         s.cursor = c
         f = QTextCharFormat()
-        f.setBackground(self.colors["highlight"])
-        f.setForeground(self.colors["text"])
+        f.setBackground(self.colors["mark"])
+        f.setForeground(self.colors["on_mark"])
         f.setProperty(QTextFormat.FullWidthSelection, False)
-        f.setUnderlineStyle(QTextCharFormat.SingleUnderline)
-        f.setUnderlineColor(self.colors["accent"])
         s.format = f
         sels.append(s)
         self.setExtraSelections(sels)

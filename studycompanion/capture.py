@@ -85,7 +85,7 @@ class _Overlay(QWidget):
             p.setRenderHint(QPainter.Antialiasing)
             p.setBrush(QColor(20, 22, 34, 230))
             p.setPen(QPen(self.accent, 1))
-            p.drawRoundedRect(br, 10, 10)
+            p.drawRoundedRect(br, 2, 2)
             p.setPen(QColor("#f3f0ea"))
             p.drawText(br, Qt.AlignCenter, msg)
         p.end()
@@ -95,7 +95,7 @@ class RegionCapture(QObject):
     captured = Signal(QImage)
     cancelled = Signal()
 
-    def __init__(self, accent: str = "#e8c65a"):
+    def __init__(self, accent: str = "#f1cf4a"):
         super().__init__()
         self.accent = accent
         self.overlays: list[_Overlay] = []

@@ -6,13 +6,13 @@ import time
 
 from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtGui import QColor, QFontDatabase, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from . import icons
 from .storage import Entry, Library
-from .theme import PRESETS
-from .widgets import Segmented, SliderRow, card, divider, hrow, label
+from .theme import DEFAULT_THEME, PRESETS, canonical
+from .widgets import Segmented, SliderRow, body, hrow, label, rule, sheet
 
 
 def _ago(ts: float) -> str:
@@ -33,56 +33,48 @@ SOURCE_LABEL = {"capture": "Screen snip", "clipboard": "Clipboard snip", "paste"
 
 
 # ======================================================================= library
-class EntryCard(QFrame):
+class EntryRow(QFrame):
     openRequested = Signal(str)
     deleteRequested = Signal(str)
     pinRequested = Signal(str)
 
     def __init__(self, e: Entry, colors: dict):
         super().__init__()
-        self.setObjectName("Card")
+        self.setObjectName("EntryRow")
         self.setCursor(Qt.PointingHandCursor)
         self.eid = e.id
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 12, 14, 12)
-        lay.setSpacing(14)
-        thumb = QLabel()
-        thumb.setFixedSize(112, 72)
-        thumb.setAlignment(Qt.AlignCenter)
-        thumb.setStyleSheet(f"background:{colors['bg']};border:1px solid {colors['border']};border-radius:8px;")
+        lay.setContentsMargins(0, 16, 0, 16)
+        lay.setSpacing(20)
         if e.thumb and os.path.exists(e.thumb):
-            pm = QPixmap(e.thumb).scaled(110, 70, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            thumb.setPixmap(pm)
-        else:
-            thumb.setPixmap(icons.pixmap("text", colors["muted"], 26))
-        lay.addWidget(thumb)
+            thumb = QLabel()
+            thumb.setFixedSize(104, 68)
+            thumb.setAlignment(Qt.AlignCenter)
+            thumb.setStyleSheet(f"border:1px solid {colors['border']};")
+            thumb.setPixmap(QPixmap(e.thumb).scaled(100, 64, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            lay.addWidget(thumb, 0, Qt.AlignTop)
         mid = QVBoxLayout()
         mid.setSpacing(4)
-        title = label(e.display_title, "H3")
-        title.setStyleSheet("font-size:14px;")
-        mid.addWidget(title)
+        mid.addWidget(label(e.display_title, "H3"))
         snippet = e.text.strip().replace("\n", " ")
         if snippet.startswith(e.display_title.rstrip("…")):
             snippet = snippet[len(e.display_title.rstrip("…")):].strip()
-        sn = label((snippet[:150] + "…") if len(snippet) > 150 else snippet, "Muted", wrap=True)
-        mid.addWidget(sn)
+        mid.addWidget(label((snippet[:150] + "…") if len(snippet) > 150 else snippet, "Muted", wrap=True))
         prog = (e.position / max(1, e.words - 1)) if e.words > 1 else 0
         pin = "  ·  pinned" if e.pinned else ""
-        meta = label(f"{SOURCE_LABEL.get(e.source, e.source)}  ·  {e.words} words  ·  "
-                     f"{int(prog * 100)}% read  ·  {_ago(e.created)}{pin}", "Eyebrow")
-        mid.addWidget(meta)
+        mid.addWidget(label(f"{SOURCE_LABEL.get(e.source, e.source)}  ·  {e.words} words  ·  "
+                            f"{int(prog * 100)}% read  ·  {_ago(e.created)}{pin}", "Eyebrow"))
         lay.addLayout(mid, 1)
         side = QVBoxLayout()
-        side.setSpacing(6)
-        for name, tip, sig in (("pin", "Pin (kept forever)", self.pinRequested), ("trash", "Delete", self.deleteRequested)):
-            b = QPushButton()
-            b.setObjectName("IconButton")
-            b.setFixedSize(32, 32)
-            b.setIcon(icons.icon(name, colors["accent"] if (name == "pin" and e.pinned) else colors["muted"], 16))
+        side.setSpacing(0)
+        for text, tip, sig in (("Unpin" if e.pinned else "Pin", "Pinned entries are kept forever", self.pinRequested),
+                               ("Delete", "Delete this entry", self.deleteRequested)):
+            b = QPushButton(text)
+            b.setObjectName("Small")
             b.setToolTip(tip)
             b.setCursor(Qt.PointingHandCursor)
-            b.clicked.connect(lambda _=False, s=sig: s.emit(self.eid))
-            side.addWidget(b)
+            b.clicked.connect(lambda _=False, sg=sig: sg.emit(self.eid))
+            side.addWidget(b, 0, Qt.AlignRight)
         side.addStretch(1)
         lay.addLayout(side)
 
@@ -98,31 +90,35 @@ class LibraryPage(QWidget):
         super().__init__()
         self.lib = library
         self.colors: dict = {}
-        root = QVBoxLayout(self)
-        root.setContentsMargins(32, 28, 32, 24)
-        root.setSpacing(16)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        col, sh = sheet(820)
+        outer.addWidget(col)
         head = QHBoxLayout()
-        col = QVBoxLayout()
-        col.setSpacing(2)
-        col.addWidget(label("Your reading history", "Eyebrow"))
-        col.addWidget(label("Library", "H1"))
-        head.addLayout(col)
+        head.setContentsMargins(56, 36, 56, 14)
+        t = QVBoxLayout()
+        t.setSpacing(4)
+        t.addWidget(label("Library", "H1"))
+        self.count = label("", "Eyebrow")
+        t.addWidget(self.count)
+        head.addLayout(t)
         head.addStretch(1)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search your snips…")
-        self.search.setFixedWidth(280)
+        self.search.setPlaceholderText("Search")
+        self.search.setFixedWidth(220)
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.refresh)
         head.addWidget(self.search, 0, Qt.AlignBottom)
-        root.addLayout(head)
+        sh.addLayout(head)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.inner = QWidget()
         self.list = QVBoxLayout(self.inner)
-        self.list.setContentsMargins(0, 0, 8, 0)
-        self.list.setSpacing(10)
+        self.list.setContentsMargins(56, 0, 56, 24)
+        self.list.setSpacing(0)
         self.scroll.setWidget(self.inner)
-        root.addWidget(self.scroll, 1)
+        sh.addWidget(rule())
+        sh.addWidget(self.scroll, 1)
 
     def set_colors(self, c: dict):
         self.colors = c
@@ -138,16 +134,18 @@ class LibraryPage(QWidget):
         q = self.search.text().strip().lower()
         items = [e for e in self.lib.entries if not q or q in e.text.lower() or q in e.title.lower()]
         items.sort(key=lambda e: (not e.pinned, -e.created))
+        n = len(self.lib.entries)
+        self.count.setText(f"{n} saved" if n else "Nothing saved yet")
         if not items:
             msg = "Nothing matches that search." if q else (
                 "Nothing here yet.\nEverything you snip, paste or open is saved here automatically, "
                 "with your reading position.")
             em = label(msg, "EmptyState", wrap=True)
             em.setAlignment(Qt.AlignCenter)
-            em.setMinimumHeight(220)
+            em.setMinimumHeight(240)
             self.list.addWidget(em)
         for e in items[:150]:
-            c = EntryCard(e, self.colors)
+            c = EntryRow(e, self.colors)
             c.openRequested.connect(self.openEntry)
             c.deleteRequested.connect(self._delete)
             c.pinRequested.connect(self._pin)
@@ -175,28 +173,43 @@ class SettingsPage(QWidget):
         self.s = settings
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
+        col, sh = sheet(900)
+        outer.addWidget(col)
+        head = QVBoxLayout()
+        head.setContentsMargins(56, 36, 56, 14)
+        head.addWidget(label("Settings", "H1"))
+        sh.addLayout(head)
+        sh.addWidget(rule())
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        outer.addWidget(scroll)
-        body = QWidget()
-        scroll.setWidget(body)
-        root = QVBoxLayout(body)
-        root.setContentsMargins(32, 28, 32, 32)
-        root.setSpacing(16)
-        root.addWidget(label("Make it yours", "Eyebrow"))
-        root.addWidget(label("Settings", "H1"))
-        grid = QGridLayout()
-        grid.setSpacing(16)
-        grid.setColumnStretch(0, 1)
-        grid.setColumnStretch(1, 1)
-        root.addLayout(grid)
-
-        grid.addWidget(self._voice_card(), 0, 0)
-        grid.addWidget(self._capture_card(), 0, 1)
-        grid.addWidget(self._reading_card(), 1, 0)
-        grid.addWidget(self._hotkey_card(), 1, 1)
-        grid.addWidget(self._theme_card(), 2, 0)
-        grid.addWidget(self._timer_card(), 2, 1)
+        sh.addWidget(scroll, 1)
+        inner = QWidget()
+        scroll.setWidget(inner)
+        root = QVBoxLayout(inner)
+        root.setContentsMargins(56, 0, 56, 32)
+        root.setSpacing(0)
+        for title, note, w in (("Voice", "Who reads to you.", self._voice_card()),
+                               ("Capture", "How text gets into the reader.", self._capture_card()),
+                               ("Reading", "How the page looks.", self._reading_card()),
+                               ("Shortcuts", "Work from any app.", self._hotkey_card()),
+                               ("Appearance", "Pick a theme, then adjust.", self._theme_card()),
+                               ("Timer", "Session and break lengths.", self._timer_card())):
+            row = QHBoxLayout()
+            row.setContentsMargins(0, 24, 0, 24)
+            row.setSpacing(32)
+            left = QVBoxLayout()
+            left.setSpacing(4)
+            left.setContentsMargins(0, 0, 0, 0)
+            left.addWidget(label(title, "H2"))
+            left.addWidget(label(note, "Fine", wrap=True))
+            left.addStretch(1)
+            lw = QWidget()
+            lw.setFixedWidth(180)
+            lw.setLayout(left)
+            row.addWidget(lw, 0, Qt.AlignTop)
+            row.addWidget(w, 1)
+            root.addLayout(row)
+            root.addWidget(rule())
         root.addStretch(1)
 
     # helpers
@@ -211,7 +224,7 @@ class SettingsPage(QWidget):
         lay.addWidget(cb)
         if hint:
             h = label(hint, "Fine", wrap=True)
-            h.setContentsMargins(46, 0, 0, 0)
+            h.setContentsMargins(24, 0, 0, 0)
             lay.addWidget(h)
         return w
 
@@ -224,8 +237,7 @@ class SettingsPage(QWidget):
 
     # cards
     def _voice_card(self):
-        c, lay = card()
-        lay.addWidget(label("Voice", "H2"))
+        c, lay = body(spacing=14)
         self.engine_seg = Segmented([("system", "Computer voice (free, offline)"), ("studio", "My studio API")])
         self.engine_seg.set(self.s.value("voice/engine", "system"))
         self.engine_seg.changed.connect(lambda k: (self.s.setValue("voice/engine", k), self._voice_vis(), self.changed.emit("voice")))
@@ -288,8 +300,7 @@ class SettingsPage(QWidget):
             self.changed.emit("voice")
 
     def _capture_card(self):
-        c, lay = card()
-        lay.addWidget(label("Capture & clipboard", "H2"))
+        c, lay = body(spacing=14)
         lay.addWidget(self._check("clip/images", "Read snips from the clipboard automatically", True, "capture",
                                   "Win + Shift + S, Snipping Tool, ShareX… any copied image is turned into text."))
         lay.addWidget(self._check("clip/text", "Also pick up copied text", False, "capture",
@@ -316,8 +327,7 @@ class SettingsPage(QWidget):
         return c
 
     def _reading_card(self):
-        c, lay = card()
-        lay.addWidget(label("Reading", "H2"))
+        c, lay = body(spacing=14)
         self.font_combo = QComboBox()
         families = set(QFontDatabase.families())
         preferred = ["Georgia", "Cambria", "Segoe UI", "Verdana", "Atkinson Hyperlegible", "Calibri", "Book Antiqua",
@@ -344,10 +354,9 @@ class SettingsPage(QWidget):
         return c
 
     def _hotkey_card(self):
-        c, lay = card()
-        lay.addWidget(label("Global shortcuts", "H2"))
-        lay.addWidget(label("Work from any app, even when Study Companion is minimised. "
-                            "Use Ctrl / Alt / Shift / Win + a letter, number or F-key.", "Fine", wrap=True))
+        c, lay = body(spacing=14)
+        lay.addWidget(label("These work even when Study Companion is minimised. "
+                            "Use Ctrl, Alt, Shift or Win with a letter, number or F-key.", "Fine", wrap=True))
         self.hk_edits = {}
         for key, text, d in (("capture", "Snip & read", "Ctrl+Alt+S"), ("playpause", "Play / pause", "Ctrl+Alt+P"),
                              ("clipboard", "Read clipboard", "Ctrl+Alt+V"), ("mini", "Mini player", "Ctrl+Alt+M")):
@@ -358,43 +367,44 @@ class SettingsPage(QWidget):
             lay.addLayout(self._field(text, e))
         self.hk_status = label("", "Fine", wrap=True)
         lay.addWidget(self.hk_status)
-        lay.addWidget(divider())
+        lay.addWidget(rule())
         lay.addWidget(label("Inside the app", "H3"))
         lay.addWidget(label("Space  play / pause    ←/→  previous / next sentence    Ctrl+V  paste & read\n"
-                            "Ctrl+E  edit text    Ctrl+M  mini player    Esc  stop", "Mono", wrap=True))
+                            "Ctrl+E  edit text    Ctrl+M  mini player    Esc  stop", "Num", wrap=True))
         lay.addStretch(1)
         return c
 
     def _theme_card(self):
-        c, lay = card()
-        lay.addWidget(label("Appearance", "H2"))
-        chips = QGridLayout()
-        chips.setSpacing(8)
+        c, lay = body(spacing=14)
+        chips = QHBoxLayout()
+        chips.setSpacing(20)
         self.theme_buttons = {}
-        for i, name in enumerate(PRESETS):
+        for name in PRESETS:
             b = QPushButton(name)
-            b.setObjectName("Chip")
+            b.setObjectName("SegBtn")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
             sw = PRESETS[name]
             b.setIcon(self._swatch_icon(sw["bg"], sw["accent"]))
             b.clicked.connect(lambda _=False, n=name: self._pick_theme(n))
             self.theme_buttons[name] = b
-            chips.addWidget(b, i // 3, i % 3)
+            chips.addWidget(b)
+        chips.addStretch(1)
         lay.addLayout(chips)
         lay.addWidget(label("Custom colours", "H3"))
         self.color_btns = {}
-        row = QGridLayout()
-        row.setSpacing(8)
-        for i, (key, text) in enumerate((("accent", "Accent"), ("bg", "Background"), ("surface", "Panels"), ("text", "Text"))):
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        for key, text in (("accent", "Accent"), ("bg", "Desk"), ("surface", "Page"), ("text", "Ink")):
             b = QPushButton(text)
             b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=key: self._pick_color(k))
             self.color_btns[key] = b
-            row.addWidget(b, i // 2, i % 2)
+            row.addWidget(b)
+        row.addStretch(1)
         lay.addLayout(row)
         reset = QPushButton("Reset colours")
-        reset.setObjectName("Ghost")
+        reset.setObjectName("Small")
         reset.setCursor(Qt.PointingHandCursor)
         reset.clicked.connect(self._reset_colors)
         lay.addLayout(hrow(reset, None))
@@ -404,16 +414,15 @@ class SettingsPage(QWidget):
 
     def _swatch_icon(self, bg, accent):
         from PySide6.QtGui import QIcon, QPainter
-        pm = QPixmap(32, 32)
+        pm = QPixmap(28, 28)
         pm.fill(Qt.transparent)
         p = QPainter(pm)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(QColor("#888"))
+        p.setPen(QColor("#8a8478"))
         p.setBrush(QColor(bg))
-        p.drawEllipse(2, 2, 28, 28)
+        p.drawRect(2, 2, 23, 23)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(accent))
-        p.drawEllipse(10, 10, 12, 12)
+        p.drawRect(8, 8, 11, 11)
         p.end()
         return QIcon(pm)
 
@@ -426,7 +435,7 @@ class SettingsPage(QWidget):
 
     def _pick_color(self, key):
         from .theme import resolve
-        cur = resolve(self.s.value("theme/name", "Graphite"), self.custom_colors())[key]
+        cur = resolve(canonical(self.s.value("theme/name", DEFAULT_THEME)), self.custom_colors())[key]
         col = QColorDialog.getColor(QColor(cur), self, f"Choose {key} colour")
         if col.isValid():
             self.s.setValue(f"theme/custom_{key}", col.name())
@@ -444,7 +453,7 @@ class SettingsPage(QWidget):
 
     def _sync_theme_ui(self):
         from .theme import resolve
-        name = self.s.value("theme/name", "Graphite")
+        name = canonical(self.s.value("theme/name", DEFAULT_THEME))
         for n, b in self.theme_buttons.items():
             b.setChecked(n == name)
         p = resolve(name, self.custom_colors())
@@ -452,8 +461,7 @@ class SettingsPage(QWidget):
             b.setIcon(self._swatch_icon(p[k], p[k]))
 
     def _timer_card(self):
-        c, lay = card()
-        lay.addWidget(label("Focus timer", "H2"))
+        c, lay = body(spacing=14)
         for key, text, d, hi in (("timer/focus", "Focus minutes", 25, 120), ("timer/short", "Short break", 5, 60),
                                  ("timer/long", "Long break", 15, 90), ("timer/long_every", "Long break every", 4, 12)):
             sp = QSpinBox()
@@ -464,7 +472,7 @@ class SettingsPage(QWidget):
             sp.valueChanged.connect(lambda v, k=key: (self.s.setValue(k, v), self.changed.emit("timer")))
             lay.addLayout(self._field(text, sp))
         lay.addWidget(self._check("timer/pause_reading", "Pause the voice when a break starts", True, "timer"))
-        lay.addWidget(divider())
+        lay.addWidget(rule())
         lay.addWidget(label("About binaural beats", "H3"))
         lay.addWidget(label("Research on binaural beats is mixed. Treat them as a pleasant background aid rather "
                             "than a guarantee, keep the volume low, and don't use them while driving. If you have "
