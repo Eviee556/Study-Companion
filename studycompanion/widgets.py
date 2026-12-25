@@ -158,7 +158,7 @@ class Ring(QWidget):
         self.setFixedSize(size, size)
         self._progress = 0.0
         self.track = QColor("#333")
-        self.color = QColor("#e2893b")
+        self.color = QColor("#e8c65a")
 
     def setColors(self, track: str, color: str):
         self.track, self.color = QColor(track), QColor(color)
@@ -191,7 +191,7 @@ class Visualizer(QWidget):
         self.setFixedHeight(34)
         self.active = False
         self.speed = 10.0
-        self.color = QColor("#e2893b")
+        self.color = QColor("#e8c65a")
         self.track = QColor("#333")
         self._t = 0.0
         self._timer = QTimer(self)

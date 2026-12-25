@@ -38,7 +38,7 @@ class BrandMark(QWidget):
     def __init__(self):
         super().__init__()
         self.setFixedSize(40, 40)
-        self.accent = "#e2893b"
+        self.accent = "#e8c65a"
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -384,7 +384,7 @@ class MainWindow(QMainWindow):
 
     # ================================================================== theme / settings
     def apply_theme(self):
-        name = self.s.value("theme/name", "Midnight Amber")
+        name = self.s.value("theme/name", "Graphite")
         p = resolve(name, self.settings_page.custom_colors())
         self.palette_ = p
         self.app.setStyleSheet(stylesheet(p))
@@ -480,7 +480,7 @@ class MainWindow(QMainWindow):
         src = SOURCE_LABEL.get(e.source, "") if e else "Getting started"
         voice = "studio voice" if self.voice is self.studio_voice else "computer voice"
         mins = max(1, round(n / (2.9 * 60 * (self.speed.value() / 100)))) if n else 0
-        self.eyebrow.setText(f"{src.upper()}  ·  {n} WORDS  ·  ~{mins} MIN  ·  {voice.upper()}")
+        self.eyebrow.setText(f"{src}  ·  {n} words  ·  about {mins} min  ·  {voice}")
 
     def open_entry(self, eid: str, navigate: bool = True):
         e = self.lib.get(eid)

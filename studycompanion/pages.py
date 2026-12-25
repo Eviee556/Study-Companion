@@ -68,8 +68,8 @@ class EntryCard(QFrame):
         mid.addWidget(sn)
         prog = (e.position / max(1, e.words - 1)) if e.words > 1 else 0
         pin = "  ·  pinned" if e.pinned else ""
-        meta = label(f"{SOURCE_LABEL.get(e.source, e.source).upper()}  ·  {e.words} WORDS  ·  "
-                     f"{int(prog * 100)}% READ  ·  {_ago(e.created).upper()}{pin.upper()}", "Eyebrow")
+        meta = label(f"{SOURCE_LABEL.get(e.source, e.source)}  ·  {e.words} words  ·  "
+                     f"{int(prog * 100)}% read  ·  {_ago(e.created)}{pin}", "Eyebrow")
         mid.addWidget(meta)
         lay.addLayout(mid, 1)
         side = QVBoxLayout()
@@ -104,7 +104,7 @@ class LibraryPage(QWidget):
         head = QHBoxLayout()
         col = QVBoxLayout()
         col.setSpacing(2)
-        col.addWidget(label("YOUR READING HISTORY", "Eyebrow"))
+        col.addWidget(label("Your reading history", "Eyebrow"))
         col.addWidget(label("Library", "H1"))
         head.addLayout(col)
         head.addStretch(1)
@@ -183,7 +183,7 @@ class SettingsPage(QWidget):
         root = QVBoxLayout(body)
         root.setContentsMargins(32, 28, 32, 32)
         root.setSpacing(16)
-        root.addWidget(label("MAKE IT YOURS", "Eyebrow"))
+        root.addWidget(label("Make it yours", "Eyebrow"))
         root.addWidget(label("Settings", "H1"))
         grid = QGridLayout()
         grid.setSpacing(16)
@@ -426,7 +426,7 @@ class SettingsPage(QWidget):
 
     def _pick_color(self, key):
         from .theme import resolve
-        cur = resolve(self.s.value("theme/name", "Midnight Amber"), self.custom_colors())[key]
+        cur = resolve(self.s.value("theme/name", "Graphite"), self.custom_colors())[key]
         col = QColorDialog.getColor(QColor(cur), self, f"Choose {key} colour")
         if col.isValid():
             self.s.setValue(f"theme/custom_{key}", col.name())
@@ -444,7 +444,7 @@ class SettingsPage(QWidget):
 
     def _sync_theme_ui(self):
         from .theme import resolve
-        name = self.s.value("theme/name", "Midnight Amber")
+        name = self.s.value("theme/name", "Graphite")
         for n, b in self.theme_buttons.items():
             b.setChecked(n == name)
         p = resolve(name, self.custom_colors())

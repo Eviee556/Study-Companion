@@ -65,7 +65,7 @@ class SoundscapePanel(QWidget):
 
         # ------------------------------------------------ binaural
         c, lay = card()
-        self.bin_toggle = QPushButton("OFF")
+        self.bin_toggle = QPushButton("Off")
         self.bin_toggle.setObjectName("Toggle")
         self.bin_toggle.setCheckable(True)
         self.bin_toggle.setCursor(Qt.PointingHandCursor)
@@ -109,7 +109,7 @@ class SoundscapePanel(QWidget):
 
         # ------------------------------------------------ ambience
         c, lay = card()
-        self.amb_toggle = QPushButton("OFF")
+        self.amb_toggle = QPushButton("Off")
         self.amb_toggle.setObjectName("Toggle")
         self.amb_toggle.setCheckable(True)
         self.amb_toggle.setCursor(Qt.PointingHandCursor)
@@ -189,12 +189,12 @@ class SoundscapePanel(QWidget):
         self.s.setValue("amb/vol", v)
 
     def _bin_toggled(self, on):
-        self.bin_toggle.setText("ON" if on else "OFF")
+        self.bin_toggle.setText("On" if on else "Off")
         self.engine.set_binaural(on)
         self._sync_active()
 
     def _amb_toggled(self, on):
-        self.amb_toggle.setText("ON" if on else "OFF")
+        self.amb_toggle.setText("On" if on else "Off")
         self.engine.set_ambient(on)
         self._sync_active()
 

@@ -1,19 +1,16 @@
-"""App icon, drawn in code: an open book with sound waves rising from it."""
+"""App mark, drawn in code: an open book with sound waves rising from it."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 
 
-def paint_mark(p: QPainter, size: float, accent: str = "#e2893b", bg: bool = True):
+def paint_mark(p: QPainter, size: float, accent: str = "#e8c65a", bg: bool = True):
     s = size / 64.0
     p.setRenderHint(QPainter.Antialiasing)
     if bg:
-        g = QLinearGradient(0, 0, size, size)
-        g.setColorAt(0, QColor("#1d2238"))
-        g.setColorAt(1, QColor("#0b0d16"))
         p.setPen(Qt.NoPen)
-        p.setBrush(g)
+        p.setBrush(QColor("#1a1a18"))
         p.drawRoundedRect(QRectF(0, 0, size, size), 14 * s, 14 * s)
     acc = QColor(accent)
     # sound waves
@@ -42,7 +39,7 @@ def paint_mark(p: QPainter, size: float, accent: str = "#e2893b", bg: bool = Tru
     p.drawLine(QPointF(32 * s, 36 * s), QPointF(32 * s, 50 * s))
 
 
-def app_icon(accent: str = "#e2893b") -> QIcon:
+def app_icon(accent: str = "#e8c65a") -> QIcon:
     ic = QIcon()
     for sz in (16, 24, 32, 48, 64, 128, 256):
         pm = QPixmap(sz, sz)

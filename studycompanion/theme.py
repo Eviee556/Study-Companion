@@ -4,29 +4,30 @@ from __future__ import annotations
 from PySide6.QtGui import QColor
 
 PRESETS: dict[str, dict[str, str]] = {
-    "Midnight Amber": {
-        "bg": "#0b0d14", "surface": "#131726", "surface2": "#1b2034",
-        "border": "#272d47", "text": "#ebe7df", "muted": "#8d92a8", "accent": "#e2893b",
+    # Neutral ramps stay neutral; the colour lives in the highlighter that follows the spoken word.
+    "Graphite": {
+        "bg": "#121211", "surface": "#1a1a18", "surface2": "#222220",
+        "border": "#2f2f2c", "text": "#ecebe5", "muted": "#8e8d84", "accent": "#e8c65a",
     },
-    "Deep Navy": {  # close to the original Study Companion look
-        "bg": "#05060b", "surface": "#0b1240", "surface2": "#121b55",
-        "border": "#1f2a6b", "text": "#f3f3f7", "muted": "#8f97c4", "accent": "#c96a1c",
+    "Slate": {
+        "bg": "#111315", "surface": "#181b1e", "surface2": "#202428",
+        "border": "#2c3136", "text": "#e8eaec", "muted": "#8a9097", "accent": "#7db2d9",
     },
-    "Forest Library": {
-        "bg": "#0c1411", "surface": "#13201b", "surface2": "#1a2b24",
-        "border": "#263b32", "text": "#e6ede8", "muted": "#8aa397", "accent": "#7cc79a",
+    "Moss": {
+        "bg": "#111311", "surface": "#181b18", "surface2": "#202420",
+        "border": "#2c322c", "text": "#e7eae5", "muted": "#8b9388", "accent": "#9cc98a",
     },
-    "Lavender Dusk": {
-        "bg": "#100e18", "surface": "#1a1626", "surface2": "#231e33",
-        "border": "#332c49", "text": "#ece8f5", "muted": "#9a92b3", "accent": "#b59cff",
+    "Plum": {
+        "bg": "#131113", "surface": "#1b181b", "surface2": "#232023",
+        "border": "#312d31", "text": "#ece8ec", "muted": "#908a90", "accent": "#d49bc4",
     },
     "Paper": {
-        "bg": "#efe9de", "surface": "#faf7f1", "surface2": "#f1ebe0",
-        "border": "#ddd3c2", "text": "#2a251f", "muted": "#7b7163", "accent": "#b4552a",
+        "bg": "#ece8df", "surface": "#f7f4ed", "surface2": "#efebe1",
+        "border": "#d9d3c5", "text": "#25231f", "muted": "#767164", "accent": "#a6402c",
     },
 }
 
-DEFAULT_THEME = "Midnight Amber"
+DEFAULT_THEME = "Graphite"
 FONT_UI = '"Segoe UI Variable Text", "Segoe UI", "Inter", "Noto Sans", sans-serif'
 FONT_DISPLAY = '"Georgia", "Cambria", "Noto Serif", serif'
 FONT_MONO = '"Cascadia Mono", "Consolas", "JetBrains Mono", "DejaVu Sans Mono", monospace'
@@ -98,64 +99,64 @@ QToolTip {{ background: {p['surface2']}; color: {p['text']}; border: 1px solid {
 #BrandMark {{ color: {p['accent']}; }}
 
 /* ---------- typography ---------- */
-#H1 {{ font-family: {FONT_DISPLAY}; font-size: 26px; font-weight: 600; }}
-#H2 {{ font-family: {FONT_DISPLAY}; font-size: 19px; font-weight: 600; }}
-#H3 {{ font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }}
-#Eyebrow {{ font-family: {FONT_MONO}; font-size: 11px; color: {p['muted']}; letter-spacing: 1px; }}
+#H1 {{ font-family: {FONT_DISPLAY}; font-size: 28px; font-weight: 500; }}
+#H2 {{ font-family: {FONT_DISPLAY}; font-size: 20px; font-weight: 500; }}
+#H3 {{ font-size: 14px; font-weight: 500; }}
+#Eyebrow {{ font-size: 12px; color: {p['muted']}; }}
 #Muted {{ color: {p['muted']}; font-size: 12px; }}
 #Mono {{ font-family: {FONT_MONO}; font-size: 12px; color: {p['muted']}; }}
-#BigReadout {{ font-family: {FONT_MONO}; font-size: 30px; font-weight: 600; color: {p['accent']}; }}
-#TimerReadout {{ font-family: {FONT_MONO}; font-size: 40px; font-weight: 600; }}
+#BigReadout {{ font-family: {FONT_MONO}; font-size: 28px; font-weight: 500; color: {p['text']}; }}
+#TimerReadout {{ font-family: {FONT_MONO}; font-size: 40px; font-weight: 500; }}
 #Fine {{ color: {p['muted']}; font-size: 11px; }}
-#StatusPill {{ font-family: {FONT_MONO}; font-size: 11px; color: {p['muted']};
-               background: {p['surface']}; border: 1px solid {p['border']}; border-radius: 11px; padding: 3px 10px; }}
-#StatusPill[state="busy"] {{ color: {p['accent']}; border-color: {p['accent_line']}; }}
+#StatusPill {{ font-size: 12px; color: {p['muted']};
+               background: transparent; border: 1px solid {p['border']}; border-radius: 12px; padding: 3px 10px; }}
+#StatusPill[state="busy"] {{ color: {p['text']}; border-color: {p['accent']}; }}
 
 /* ---------- surfaces ---------- */
-#Card {{ background: {p['surface']}; border: 1px solid {p['border']}; border-radius: 16px; }}
-#SubCard {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 12px; }}
-#Callout {{ background: {p['bg']}; border: 1px solid {p['border']}; border-left: 3px solid {p['accent']};
-            border-radius: 10px; padding: 10px 12px; font-size: 12px; }}
+#Card {{ background: {p['surface']}; border: 1px solid {p['border']}; border-radius: 12px; }}
+#SubCard {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 8px; }}
+#Callout {{ background: {p['bg']}; border: 1px solid {p['border']};
+            border-radius: 8px; padding: 12px 12px; font-size: 12px; }}
 #Divider {{ background: {p['border']}; max-height: 1px; min-height: 1px; }}
 #EmptyState {{ color: {p['muted']}; font-size: 13px; }}
 
 /* ---------- buttons ---------- */
-QPushButton {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 10px;
-               padding: 8px 14px; font-size: 13px; }}
+QPushButton {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 8px;
+               padding: 8px 16px; font-size: 13px; }}
 QPushButton:hover {{ background: {p['hover']}; }}
 QPushButton:pressed {{ background: {p['track']}; }}
 QPushButton:disabled {{ color: {p['muted']}; }}
-QPushButton#Primary {{ background: {p['accent']}; color: {p['on_accent']}; border: none; font-weight: 600; }}
+QPushButton#Primary {{ background: {p['accent']}; color: {p['on_accent']}; border: none; font-weight: 500; }}
 QPushButton#Primary:hover {{ background: {_mix(p['accent'], '#ffffff', 0.12)}; }}
 QPushButton#Ghost {{ background: transparent; border: 1px solid transparent; }}
 QPushButton#Ghost:hover {{ background: {p['surface2']}; }}
 QPushButton#Danger:hover {{ border-color: #d9534f; color: #ff8b85; }}
-QPushButton#IconButton {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 12px; padding: 0; }}
+QPushButton#IconButton {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 10px; padding: 0; }}
 QPushButton#IconButton:hover {{ background: {p['hover']}; }}
 QPushButton#IconButton:checked {{ border-color: {p['accent']}; background: {p['accent_soft']}; }}
 QPushButton#PlayButton {{ background: {p['accent']}; border: none; border-radius: 28px; padding: 0; }}
 QPushButton#PlayButton:hover {{ background: {_mix(p['accent'], '#ffffff', 0.12)}; }}
-QPushButton#Toggle {{ font-family: {FONT_MONO}; font-size: 11px; border-radius: 13px; padding: 4px 14px;
+QPushButton#Toggle {{ font-size: 12px; border-radius: 12px; padding: 4px 12px;
                       background: transparent; color: {p['muted']}; }}
-QPushButton#Toggle:checked {{ background: {p['accent']}; color: {p['on_accent']}; border-color: {p['accent']}; font-weight: 600; }}
+QPushButton#Toggle:checked {{ background: {p['accent']}; color: {p['on_accent']}; border-color: {p['accent']}; font-weight: 500; }}
 QPushButton#Chip {{ border-radius: 14px; padding: 5px 12px; font-size: 12px; background: transparent; }}
-QPushButton#Chip:checked {{ background: {p['accent_soft']}; border-color: {p['accent']}; color: {p['accent']}; }}
+QPushButton#Chip:checked {{ background: {p['accent_soft']}; border-color: {p['accent_line']}; color: {p['text']}; }}
 
 /* segmented control */
-#Segmented {{ background: {p['bg']}; border: 1px solid {p['border']}; border-radius: 12px; }}
-#Segmented QPushButton {{ background: transparent; border: none; border-radius: 9px; padding: 7px 10px;
+#Segmented {{ background: {p['bg']}; border: 1px solid {p['border']}; border-radius: 10px; }}
+#Segmented QPushButton {{ background: transparent; border: none; border-radius: 6px; padding: 8px 12px;
                           color: {p['muted']}; font-size: 12px; }}
-#Segmented QPushButton:checked {{ background: {p['surface2']}; color: {p['text']}; font-weight: 600; }}
+#Segmented QPushButton:checked {{ background: {p['surface2']}; color: {p['text']}; font-weight: 500; }}
 
 /* preset / mode cards */
-QPushButton#PresetCard {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 12px;
+QPushButton#PresetCard {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 8px;
                           padding: 8px 6px; text-align: center; }}
 QPushButton#PresetCard:hover {{ background: {p['hover']}; }}
-QPushButton#PresetCard:checked {{ border: 1px solid {p['accent']}; background: {p['accent_soft']}; }}
+QPushButton#PresetCard:checked {{ border: 1px solid {p['accent_line']}; background: {p['hover']}; }}
 
 /* ---------- inputs ---------- */
-QLineEdit, QComboBox, QSpinBox {{ background: {p['bg']}; border: 1px solid {p['border']}; border-radius: 10px;
-                       padding: 7px 10px; font-size: 13px; selection-background-color: {p['accent']}; }}
+QLineEdit, QComboBox, QSpinBox {{ background: {p['bg']}; border: 1px solid {p['border']}; border-radius: 8px;
+                       padding: 8px 12px; font-size: 13px; selection-background-color: {p['accent']}; }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {p['accent']}; }}
 QComboBox::drop-down {{ border: none; width: 24px; }}
 QComboBox QAbstractItemView {{ background: {p['surface2']}; border: 1px solid {p['border']};
@@ -194,7 +195,7 @@ QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
 QScrollBar:horizontal {{ height: 0; }}
 
 /* toast */
-#Toast {{ background: {p['surface2']}; border: 1px solid {p['accent_line']}; border-radius: 12px; }}
+#Toast {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 10px; }}
 #Toast QLabel {{ font-size: 13px; }}
 
 QMenu {{ background: {p['surface2']}; border: 1px solid {p['border']}; border-radius: 10px; padding: 6px; }}

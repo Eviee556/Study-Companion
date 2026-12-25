@@ -11,7 +11,7 @@
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2b2f45">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.14-2b2f45">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-e2893b">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-e8c65a">
 </p>
 
 <p align="center">
@@ -61,11 +61,8 @@ Reading from a screen is tiring, and books, PDFs and slides often lock their tex
 - **Library:** every snip is saved with a thumbnail and your reading position. You can search, pin and delete entries.
 - **Mini player:** a small always-on-top strip that shows the current words.
 - Runs in the **system tray**, so hotkeys and clipboard snips keep working in the background.
-- Themes: Midnight Amber, Deep Navy, Forest Library, Lavender Dusk and Paper, plus custom colours.
+- Themes: Graphite, Slate, Moss, Plum and Paper, plus custom colours.
 
-<p align="center">
-  <img src="docs/screenshots/mini-player.png" width="420" alt="Mini player">
-</p>
 
 ## Download
 
@@ -100,7 +97,7 @@ build.bat
 
 The app is written to `dist\Study Companion\Study Companion.exe`. Copy the whole folder wherever you like.
 
-GitHub Actions also builds it automatically. Every push to `main` produces a downloadable artifact, and pushing a tag such as `v2.0.2` publishes a release.
+GitHub Actions also builds it automatically. Every push to `main` produces a downloadable artifact, and pushing a tag such as `v2.1.0` publishes a release.
 
 ## Keyboard shortcuts
 

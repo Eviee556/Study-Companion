@@ -95,7 +95,7 @@ class RegionCapture(QObject):
     captured = Signal(QImage)
     cancelled = Signal()
 
-    def __init__(self, accent: str = "#e2893b"):
+    def __init__(self, accent: str = "#e8c65a"):
         super().__init__()
         self.accent = accent
         self.overlays: list[_Overlay] = []

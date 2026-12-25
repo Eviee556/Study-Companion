@@ -27,7 +27,7 @@ class ReaderView(QTextEdit):
         self.measure = 72          # max characters per line
         self.line_height = 165     # percent
         self.colors = {"highlight": QColor(226, 137, 59, 80), "spoken": QColor("#888"), "text": QColor("#eee"),
-                       "accent": QColor("#e2893b")}
+                       "accent": QColor("#e8c65a")}
         self._press_pos = None
         self._scroll_anim = QPropertyAnimation(self.verticalScrollBar(), b"value", self)
         self._scroll_anim.setDuration(380)
