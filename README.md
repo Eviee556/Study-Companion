@@ -45,6 +45,14 @@
   </tr>
 </table>
 
+## Controls
+
+Sliders are drawn to match the page: a hairline track, an ink fill, a slim bar handle and tick marks. The handle takes the accent colour on hover and while dragging, and a dotted ring shows keyboard focus. The reading player uses the same slider for the position scrubber and the speed.
+
+<p align="center">
+  <img src="docs/media/controls.png" width="860" alt="Sliders in the Sound drawer, the reading settings and the player bar">
+</p>
+
 ## Why it exists
 
 A lot of study material is stuck inside images: lecture slides, scanned chapters, PDFs that will not let you select anything. Copying text out of those is slow, and reading a screen for hours wears you down. Study Companion does the whole chain in one step. You snip, it recognises the text, tidies it up and starts reading.
