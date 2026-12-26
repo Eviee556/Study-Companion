@@ -166,15 +166,11 @@ QCheckBox {{ font-size: 13px; spacing: 10px; }}
 QCheckBox::indicator {{ width: 14px; height: 14px; image: url("{c_off}"); }}
 QCheckBox::indicator:checked {{ image: url("{c_on}"); }}
 
-/* sliders */
-QSlider::groove:horizontal {{ height: 2px; background: {p['border']}; }}
-QSlider::sub-page:horizontal {{ background: {p['text']}; }}
-QSlider::handle:horizontal {{ background: {p['text']}; width: 8px; height: 12px; margin: -5px 0; border-radius: 0; }}
-QSlider::handle:horizontal:hover {{ background: {p['accent']}; }}
+/* sliders: painted by HairSlider; the handle size here only sets the hit area and value mapping */
+QSlider::groove:horizontal {{ height: 2px; background: transparent; }}
+QSlider::handle:horizontal {{ background: transparent; width: 10px; height: 14px; margin: -6px 0; }}
 QProgressBar {{ background: {p['border']}; border: none; border-radius: 0; max-height: 2px; min-height: 2px; }}
 QProgressBar::chunk {{ background: {p['accent']}; }}
-#Scrubber::sub-page:horizontal {{ background: {p['accent']}; }}
-#Scrubber::handle:horizontal {{ background: {p['accent']}; width: 3px; height: 14px; margin: -6px 0; }}
 
 /* reader */
 #Reader {{ background: transparent; border: none; selection-background-color: {p['accent']};

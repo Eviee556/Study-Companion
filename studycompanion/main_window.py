@@ -24,7 +24,7 @@ from .speech import StudioVoice, SystemVoice
 from .storage import Library
 from .text import chunks, tokenize
 from .theme import DEFAULT_THEME, canonical, resolve, stylesheet
-from .widgets import Toast, hrow, label, rule, sheet
+from .widgets import HairSlider, Toast, hrow, label, rule, sheet
 
 WELCOME = ("Welcome to Study Companion. Snip any text on your screen and I will read it aloud, "
            "highlighting each word as I go.\n\n"
@@ -285,7 +285,7 @@ class MainWindow(QMainWindow):
         pl.addSpacing(18)
         prog_col = QVBoxLayout()
         prog_col.setSpacing(2)
-        self.progress = QSlider(Qt.Horizontal)
+        self.progress = HairSlider(accent=True, ticks=False)
         self.progress.setObjectName("Scrubber")
         self.progress.setRange(0, 0)
         self.progress.setCursor(Qt.PointingHandCursor)
@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
         pl.addLayout(prog_col, 1)
         pl.addSpacing(18)
         # the slider is the model for speed (50-250); the text button is the control
-        self.speed = QSlider(Qt.Horizontal)
+        self.speed = HairSlider()
         self.speed.setRange(50, 250)
         self.speed.setValue(int(self.s.value("read/speed", 100)))
         self.speed.valueChanged.connect(self._speed_changed)

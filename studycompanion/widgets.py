@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
                                QPushButton, QSizePolicy, QSlider, QVBoxLayout, QWidget)
 
@@ -144,6 +144,58 @@ class RowButton(QAbstractButton):
         return QSize(200, 40)
 
 
+class HairSlider(QSlider):
+    """Horizontal slider drawn to match the page: hairline track, ink fill, ticks and a slim bar handle."""
+
+    TICKS = 4   # interior tick marks (the two ends are always drawn)
+
+    def __init__(self, orientation=Qt.Horizontal, accent: bool = False, ticks: bool = True):
+        super().__init__(orientation)
+        self._accent, self._ticks, self._hover = accent, ticks, False
+        self.setAttribute(Qt.WA_Hover)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setMinimumHeight(24)
+
+    def sizeHint(self):
+        return QSize(120, 24)
+
+    def enterEvent(self, e):
+        self._hover = True
+        self.update()
+        super().enterEvent(e)
+
+    def leaveEvent(self, e):
+        self._hover = False
+        self.update()
+        super().leaveEvent(e)
+
+    def paintEvent(self, _):
+        pal = CURRENT or PRESETS[DEFAULT_THEME]
+        ink, line, accent = QColor(pal["text"]), QColor(pal["border"]), QColor(pal["accent"])
+        w, h = self.width(), self.height()
+        pad, cy = 5, h // 2
+        span = max(1, w - 2 * pad)
+        lo, hi = self.minimum(), self.maximum()
+        x = pad + (span * (self.value() - lo) // (hi - lo) if hi > lo else 0)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, False)
+        if self._ticks and hi > lo:
+            p.setPen(line)
+            for i in range(self.TICKS + 2):
+                tx = pad + span * i // (self.TICKS + 1)
+                p.drawLine(tx, cy + 4, tx, cy + 6)
+        p.fillRect(pad, cy, span, 1, line)                                   # hairline track
+        fill = accent if self._accent else ink
+        p.fillRect(pad, cy - 1, max(0, x - pad), 3, fill)                    # filled segment
+        active = self.isEnabled() and (self._hover or self.isSliderDown())
+        p.fillRect(x - 1, cy - 7, 3, 15, accent if active or self._accent else ink)   # bar handle
+        if self.hasFocus():
+            p.setPen(QPen(accent, 1, Qt.DotLine))
+            p.setBrush(Qt.NoBrush)
+            p.drawRect(x - 5, cy - 10, 10, 21)
+        p.end()
+
+
 class SliderRow(QWidget):
     """[icon/label] ───●──── value"""
 
@@ -158,7 +210,7 @@ class SliderRow(QWidget):
         self.name = QLabel(text)
         self.name.setObjectName("Muted")
         self.name.setFixedWidth(label_w)
-        self.slider = QSlider(Qt.Horizontal)
+        self.slider = HairSlider()
         self.slider.setRange(lo, hi)
         self.slider.setValue(value)
         self.slider.setCursor(Qt.PointingHandCursor)
