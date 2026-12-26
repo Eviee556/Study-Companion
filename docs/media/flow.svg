@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t">
+  <title id="t">Snip or copy, Windows OCR, tidy text, read aloud with highlight, with the soundscape underneath</title>
+  <rect width="1200" height="300" fill="#e9e4d7"/>
+  <g font-family="Georgia, Cambria, 'Noto Serif', serif" fill="#1d1b18">
+    <g stroke="#cdc6b4" stroke-width="1" fill="#faf7f0">
+      <rect x="40.5" y="40.5" width="231" height="120"/>
+      <rect x="337.5" y="40.5" width="231" height="120"/>
+      <rect x="634.5" y="40.5" width="231" height="120"/>
+      <rect x="931.5" y="40.5" width="231" height="120" stroke="#7a2a26"/>
+    </g>
+    <g font-size="22" text-anchor="middle">
+      <text x="156" y="92">Snip or copy</text>
+      <text x="453" y="92">Windows OCR</text>
+      <text x="750" y="92">Tidy text</text>
+      <text x="1047" y="92">Read aloud</text>
+    </g>
+    <g font-family="'Segoe UI', 'Noto Sans', sans-serif" font-size="14" fill="#6a6459" text-anchor="middle">
+      <text x="156" y="122">Ctrl Alt S, or any</text>
+      <text x="156" y="142">image on the clipboard</text>
+      <text x="453" y="122">Runs offline,</text>
+      <text x="453" y="142">on your machine</text>
+      <text x="750" y="122">Rejoins broken lines</text>
+      <text x="750" y="142">and hyphenated words</text>
+      <text x="1047" y="122">Spoken word highlighted,</text>
+      <text x="1047" y="142">click any word to jump</text>
+    </g>
+    <g stroke="#1d1b18" stroke-width="1.5" fill="none">
+      <path d="M279 100h50m-8-6 8 6-8 6"/>
+      <path d="M576 100h50m-8-6 8 6-8 6"/>
+      <path d="M873 100h50m-8-6 8 6-8 6"/>
+    </g>
+    <rect x="40.5" y="196.5" width="1122" height="64" fill="#faf7f0" stroke="#cdc6b4"/>
+    <text x="64" y="234" font-size="20">Soundscape</text>
+    <text x="206" y="233" font-family="'Segoe UI', 'Noto Sans', sans-serif" font-size="14" fill="#6a6459">A binaural beat and an ambience, synthesised live, quieter while the voice speaks</text>
+  </g>
+</svg>
