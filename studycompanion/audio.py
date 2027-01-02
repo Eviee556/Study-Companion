@@ -31,7 +31,6 @@ BANDS = [
 AMBIENTS = [
     ("pad", "Soft pad", "warm drone"),
     ("rain", "Rain", "steady shower"),
-    ("ocean", "Ocean", "slow swells"),
     ("brown", "Brown noise", "deep rumble"),
     ("pink", "Pink noise", "balanced hush"),
     ("stream", "Stream", "flowing water"),
@@ -92,14 +91,6 @@ def build_texture(kind: str, seconds: int = 24, seed: int = 7) -> np.ndarray:
                 drops[p_:p_ + 300] += env * a * rng.choice([-1, 1])
             drops = _bandpass(drops, 1500, 9000) * 0.5
             x = bed + drops
-        elif kind == "ocean":
-            base = _shaped_noise(n, 1.6, rng, 40, 6000)
-            # swells: periodic over the loop so it repeats seamlessly
-            periods = [seconds / 3, seconds / 2]
-            sw = 0.55 + 0.45 * (0.6 * np.sin(TAU * t / periods[0] + c * 0.7) + 0.4 * np.sin(TAU * t / periods[1] + 1.3))
-            sw = np.clip(sw, 0.05, 1.0) ** 2
-            hiss = _shaped_noise(n, 0.5, rng, 2000, 10000) * 0.25 * sw
-            x = base * (0.25 + 0.75 * sw) + hiss
         elif kind == "stream":
             x = _bandpass(_shaped_noise(n, 0.9, rng, 100, 12000), 300, 5000)
             gurgle = 0.6 + 0.4 * np.sin(TAU * t * (1.0 / seconds) * np.round(rng.uniform(20, 40)) + rng.uniform(0, 6))

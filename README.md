@@ -84,7 +84,7 @@ Click a mode to start it, and click it again to stop. Each sets a binaural beat 
 | Calm study | Alpha, 10 Hz | Rain |
 | Review | Alpha, 8.5 Hz | Soft pad |
 | Creative flow | Theta, 6 Hz | Stream |
-| Unwind | Theta, 5 Hz | Ocean |
+| Unwind | Theta, 5 Hz | Soft pad |
 | Sleep prep | Delta, 2.5 Hz | Pink noise |
 
 To build your own, the beat can be any frequency from 1 to 45 Hz with its own carrier tone and volume, and the background is mixed separately. Nothing is a recording: both are synthesised live, and they duck automatically while the voice is speaking.

@@ -17,7 +17,7 @@ FOCUS_MODES = [
     ("calm", "Calm study", 10.0, "rain"),
     ("review", "Review", 8.5, "pad"),
     ("flow", "Creative flow", 6.0, "stream"),
-    ("unwind", "Unwind", 5.0, "ocean"),
+    ("unwind", "Unwind", 5.0, "pad"),
     ("sleep", "Sleep prep", 2.5, "pink"),
 ]
 
@@ -169,8 +169,9 @@ class SoundscapePanel(QWidget):
             self._clear_mode()
 
     def set_ambient(self, key: str, user: bool = False):
-        if key in self.amb_cards:
-            self.amb_cards[key].setChecked(True)
+        if key not in self.amb_cards:  # saved by an older version, sound since removed
+            key = "pad"
+        self.amb_cards[key].setChecked(True)
         self.engine.set_ambient_kind(key)
         self.s.setValue("amb/kind", key)
         if user:
